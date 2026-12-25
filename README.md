@@ -14,9 +14,11 @@ A curated collection of configuration files, setup guides, and optimization scri
   - [Shell Commands Mastery Guide](#5-shell-commands-mastery-guide)
   - [Linux Package Management](#6-linux-package-management)
   - [System Optimization & Maintenance](#7-system-optimization--maintenance)
-- [Pi-hole Network DNS](#8-pi-hole-network-dns)
-- [Networking Fundamentals](#9-networking-fundamentals)
-- [Android Debloating & Privacy](#10-android-debloating--privacy)
+  - [Pi-hole Network DNS](#8-pi-hole-network-dns)
+  - [Networking Fundamentals](#9-networking-fundamentals)
+  - [Android Debloating & Privacy](#10-android-debloating--privacy)
+  - [Virtualization with KVM/QEMU/libvirt](#11-virtualization-with-kvmqemulibvirt)
+  - [Keyboards (VIA / WebHID)](#12-keyboards-via--webhid)
 - [Project Structure](#project-structure)
 - [Quick Start](#quick-start)
 - [Troubleshooting & FAQ](#troubleshooting--faq)
@@ -33,7 +35,7 @@ ArchStarterPack is a collection of production-ready configuration files and comp
 - 🖱️ Advanced mouse configuration for Logitech devices
 - 🔧 Minimal, clean development environment setup
 - 🖨️ Brother printer and scanner setup guides
-- 📚 Shell commands mastery with 80+ practice exercises
+- 📚 Shell commands mastery with 393 interactive exercises
 - 📖 Detailed documentation with safety checks
 - 🛡️ Tested configurations for ASUS VivoBook hardware
 
@@ -348,7 +350,7 @@ sudo pacman -S digikam
 **Difficulty:** Beginner to Expert
 **Time Required:** 4-6 weeks (self-paced)
 
-Complete guide to Unix/Linux shell commands for Salesforce development and system automation. Master essential commands, powerful combinations, and real-world patterns through **383 interactive exercises** with automatic validation and progress tracking.
+Complete guide to Unix/Linux shell commands for Salesforce development and system automation. Master essential commands, powerful combinations, and real-world patterns through **393 interactive exercises** with automatic validation and progress tracking.
 
 #### What's Included
 
@@ -363,7 +365,7 @@ Complete guide to Unix/Linux shell commands for Salesforce development and syste
   - Deployment automation scripts
 
 - **[Interactive Practice System](shell-commands/practice-environment/practice/)** ⭐ NEW!
-  - **383 exercises** across 35 command practice files
+  - **393 exercises** across 36 command practice files
   - **Automatic validation** - Type commands yourself and get immediate feedback
   - **Progress tracking** - JSON-based progress saved per user
   - **Practice menu system** - Interactive menu organized by category
@@ -394,12 +396,12 @@ Complete guide to Unix/Linux shell commands for Salesforce development and syste
 - Linux system patterns
 - Advanced workflows
 
-💪 **Part 4: Practice (80 exercises)**
+💪 **Part 4: Practice (75 reading exercises)**
 
 - Beginner: 20 exercises
-- Intermediate: 20 exercises
+- Intermediate: 30 exercises
 - Advanced: 20 exercises
-- Expert: 20 exercises
+- Expert: 5 exercises + 15 project ideas
 
 ⚡ **Part 5: Salesforce-Specific**
 
@@ -434,7 +436,7 @@ cat 04-practice/beginner.md
 # Week 1: Basics + interactive practice (grep, cut, sort)
 # Week 2: Core commands (sed, awk, jq) + practice validation
 # Week 3: Combinations + advanced practice + track progress
-# Week 4: Expert practice + Salesforce patterns + master all 35 commands
+# Week 4: Expert practice + Salesforce patterns + master all 36 commands
 ```
 
 #### Learning Path
@@ -460,17 +462,17 @@ cat 04-practice/beginner.md
 
 1. Master complex piping patterns
 2. Complete expert exercises
-3. **Master all 35 practice command files** - Aim for 90%+ on each
+3. **Master all 36 practice command files** - Aim for 90%+ on each
 4. Build custom automation scripts
 5. **View mastery:** `./progress.sh mastered`
 6. Contribute your own patterns
 
 #### Key Highlights
 
-✅ **383 Interactive Exercises** - Active learning with automatic validation
-✅ **35 Practice Command Files** - One for each documented command
+✅ **393 Interactive Exercises** - Active learning with automatic validation
+✅ **36 Practice Command Files** - One for each documented command
 ✅ **Progress Tracking** - Track mastery per command with JSON storage
-✅ **80+ Reading Exercises** - Hands-on learning with solutions
+✅ **75 Reading Exercises** - Hands-on learning with solutions
 ✅ **Salesforce Integration** - Real-world SF CLI patterns
 ✅ **Generic Linux Examples** - System administration, web servers, Docker
 ✅ **Progressive Learning** - Beginner to expert path
@@ -498,8 +500,6 @@ Complete guide for installing and managing applications on Arch-based systems. L
 #### What's Included
 
 - **[Package Management Guide](linux-packages/README.md)** - Comprehensive AppImage and package installation guide
-- **[Flatpak Sandboxing Issues](linux-packages/FLATPAK_SANDBOXING.md)** - Troubleshooting browser settings and data persistence problems
-- **[Installed Packages & Recommendations](linux-packages/PACKAGES.md)** - Saved package list of the main machine (`package-lists/`), `save-package-list.sh` to refresh it, restore commands, and performance-focused additions/removals
   - Choosing between AppImage and `.deb` formats
   - Installing FUSE dependency
   - Running and integrating AppImages
@@ -508,6 +508,10 @@ Complete guide for installing and managing applications on Arch-based systems. L
   - Update management strategies
   - Security best practices
   - Flatpak vs AppImage comparison
+- **[AUR Package Installation](linux-packages/AUR_INSTALLATION.md)** - Building, updating and auditing AUR packages with `paru` or `makepkg`
+- **[Flatpak Sandboxing Issues](linux-packages/FLATPAK_SANDBOXING.md)** - Troubleshooting browser settings and data persistence problems
+- **[Wayland & X11 App Compatibility](linux-packages/WM.md)** - Running apps under KDE Plasma Wayland, XWayland fallbacks
+- **[Installed Packages & Recommendations](linux-packages/PACKAGES.md)** - Saved package list of the main machine (`package-lists/`), `save-package-list.sh` to refresh it, restore commands, and performance-focused additions/removals
 
 #### Features
 
@@ -712,6 +716,7 @@ Systematic learning path for home networking: IP addressing, subnet masks/prefix
 - **[Networking Start Here](networking/README.md)** — guided reading order
 - **Core docs:** `networking/docs/` (IP addressing, DHCP, DNS, router model, troubleshooting)
 - **Practice drills:** `networking/practice/drills.md`
+- **[Steam Link Setup](networking/SteamLinkSetup.md)** — applied guide: streaming games from the laptop over the LAN (ports, firewall, Wi-Fi tuning)
 
 #### Quick Start
 
@@ -786,11 +791,25 @@ virt-manager
 
 ---
 
+### 12. Keyboards (VIA / WebHID)
+
+**Location:** [`keyboards/`](keyboards/)
+**Difficulty:** Beginner
+**Time Required:** 10 minutes
+
+Let the browser-based VIA configurator talk to QMK/VIA keyboards on Linux without running the browser as root.
+
+#### What's Included
+
+- **[VIA over WebHID](keyboards/via-webhid.md)** — `uaccess` udev rule for hidraw devices, verification with `getfacl`, browser support (Chromium-based only)
+
+---
+
 ## Project Structure
 
 ```mermaid
 graph TD
-    Root([ArchStarterPack]) --> Module1[cachy_os_config/<br/>System Optimization]
+    Root([ArchStarterPack]) --> Module1[cachy_os_config/<br/>CachyOS Config & GPU]
     Root --> Module2[logiops/<br/>Mouse Configuration]
     Root --> Module3[node_started/<br/>Node.js Setup]
     Root --> Module4[brother_dcp-t820dw/<br/>Printer Setup]
@@ -800,10 +819,12 @@ graph TD
     Root --> Module8[pi-hole/<br/>Network DNS]
     Root --> Module9[networking/<br/>Networking Fundamentals]
     Root --> Module10[android/<br/>Android Debloating]
+    Root --> Module11[vm/<br/>Virtualization]
+    Root --> Module12[keyboards/<br/>VIA Keyboards]
     Root --> Docs[docs/<br/>Documentation]
 
     Module5 --> PracticeEnv[practice-environment/<br/>Interactive Practice]
-    PracticeEnv --> Practice[practice/<br/>383 exercises]
+    PracticeEnv --> Practice[practice/<br/>393 exercises]
     PracticeEnv --> Demos[demos/<br/>11 demos]
     PracticeEnv --> Data[data/<br/>50+ files]
 
@@ -823,6 +844,7 @@ graph TD
     style Module9 fill:#3f51b5,color:#fff
     style Module10 fill:#009688,color:#fff
     style Module11 fill:#795548,color:#fff
+    style Module12 fill:#8bc34a,color:#fff
     style PracticeEnv fill:#607d8b,color:#fff
 ```
 
@@ -831,10 +853,13 @@ graph TD
 ```
 ArchStarterPack/
 ├── .github/
-│   ├── ISSUE_TEMPLATE.md               # Bug report template
-│   └── PULL_REQUEST_TEMPLATE.md        # PR template
+│   ├── ISSUE_TEMPLATE/bug_report.md    # Bug report template
+│   ├── PULL_REQUEST_TEMPLATE.md        # PR template
+│   └── workflows/lint.yml              # Markdown link check + shellcheck
 ├── linux-packages/
 │   ├── README.md                       # Package management and AppImage guide
+│   ├── AUR_INSTALLATION.md             # AUR packages with paru/makepkg
+│   ├── WM.md                           # Wayland/X11 app compatibility
 │   ├── FLATPAK_SANDBOXING.md           # Flatpak sandboxing troubleshooting
 │   ├── PACKAGES.md                     # Installed packages inventory & recommendations
 │   ├── package-lists/                  # Saved pacman package lists
@@ -854,6 +879,7 @@ ArchStarterPack/
 ├── brother_dcp-t820dw/
 │   └── BROTHER_PRINTER_SETUP_README.md # Brother printer & scanner guide
 ├── cachy_os_config/
+│   ├── README.md                       # Module overview and reading order
 │   ├── asus_x_507_uf_readme.md         # Main performance & power guide
 │   ├── asus_x_507_uf_nvidia_deprecated.md  # External monitor setup
 │   ├── GPU_GAMING_CHEATSHEET.md         # Gaming, NVIDIA & VA-API cheat sheet
@@ -874,9 +900,30 @@ ArchStarterPack/
 │   ├── readme.md                       # LogiOps setup guide
 │   └── logid.cfg                       # MX Master 3S configuration
 ├── node_started/
+│   ├── README.md                       # Why the Fish/NVM setup works this way
 │   ├── nvm-fish-readme.md              # NVM Fish setup guide
 │   ├── config.fish                     # Minimal Fish config
-│   └── nvm.fish                        # NVM Fish functions
+│   ├── nvm.fish                        # NVM Fish functions
+│   └── nvm-load.fish                   # Loads default Node into Fish PATH
+├── pi-hole/
+│   ├── README.md                       # Pi-hole quick start and router setup
+│   ├── docs/                           # Unbound, IPv6, blocklists, hardcoded DNS
+│   └── blocklists/                     # Local custom blocklists
+├── networking/
+│   ├── README.md                       # Networking learning path
+│   ├── SteamLinkSetup.md               # Steam Link streaming setup
+│   ├── docs/                           # IP, DHCP, DNS, NAT, VLAN, troubleshooting
+│   └── practice/                       # Networking drills
+├── android/
+│   ├── README.md                       # Android module start page
+│   ├── debloat.md                      # ADB debloating guide
+│   └── docs/                           # ADB, F-Droid, investigation, rollback
+├── vm/
+│   ├── README.md                       # KVM/QEMU/libvirt start page
+│   ├── docs/                           # Setup, networking, storage, performance
+│   └── practice/                       # VM drills
+├── keyboards/
+│   └── via-webhid.md                   # VIA configurator over WebHID
 ├── shell-commands/
 │   ├── 01-basics/
 │   │   ├── operators.md                # Shell operators and symbols
@@ -893,19 +940,19 @@ ArchStarterPack/
 │   │   └── advanced-patterns.md        # Complex workflows
 │   ├── 04-practice/
 │   │   ├── beginner.md                 # 20 beginner exercises
-│   │   ├── intermediate.md             # 20 intermediate exercises
+│   │   ├── intermediate.md             # 30 intermediate exercises
 │   │   ├── advanced.md                 # 20 advanced exercises
-│   │   └── expert.md                   # 20 expert exercises
+│   │   └── expert.md                   # 5 expert exercises + project ideas
 │   ├── 05-salesforce/
 │   │   ├── sf-cli-patterns.md          # SF CLI integration
 │   │   ├── log-analysis.md             # Apex log analysis
 │   │   └── deployment-scripts.md       # Deployment automation
 │   ├── practice-environment/
 │   │   ├── practice/                   # ⭐ Interactive Practice System
-│   │   │   ├── commands/              # 35 practice files (383 exercises)
+│   │   │   ├── commands/              # 36 practice files (393 exercises)
 │   │   │   │   ├── grep-practice.sh
 │   │   │   │   ├── awk-practice.sh
-│   │   │   │   └── [33 more...]
+│   │   │   │   └── [34 more...]
 │   │   │   ├── practice-engine.sh     # Validation engine
 │   │   │   ├── practice-menu.sh       # Interactive menu
 │   │   │   ├── progress.sh            # Progress tracking
@@ -944,19 +991,6 @@ flowchart LR
     style I fill:#4caf50,color:#fff
 ```
 
-**Before you begin, verify your system compatibility:**
-
-```bash
-git clone https://github.com/cjmaaz/ArchStarterPack.git
-cd ArchStarterPack
-chmod +x check-prerequisites.sh
-./check-prerequisites.sh
-```
-
-This will check if your system meets all requirements for the configuration modules.
-
----
-
 1. **Clone the repository:**
 
    ```bash
@@ -964,7 +998,7 @@ This will check if your system meets all requirements for the configuration modu
    cd ArchStarterPack
    ```
 
-2. **Check prerequisites:**
+2. **Check prerequisites** (verifies tools for every module and reports which power manager is active):
 
    ```bash
    ./check-prerequisites.sh
@@ -987,7 +1021,7 @@ flowchart TD
     Need4 -->|Yes| Printer[brother_dcp-t820dw/<br/>Brother Printer]
 
     Start --> Need5{Learn Shell<br/>Commands?}
-    Need5 -->|Yes| Shell[shell-commands/<br/>383 Exercises]
+    Need5 -->|Yes| Shell[shell-commands/<br/>393 Exercises]
 
     Start --> Need6{Package<br/>Management?}
     Need6 -->|Yes| Packages[linux-packages/<br/>Package Management]
@@ -1004,6 +1038,12 @@ flowchart TD
     Start --> Need10{Virtualization<br/>VMs?}
     Need10 -->|Yes| VM[vm/<br/>KVM/QEMU/libvirt]
 
+    Start --> Need11{Android<br/>Debloating?}
+    Need11 -->|Yes| Android[android/<br/>ADB Debloating]
+
+    Start --> Need12{Keyboard<br/>Configuration?}
+    Need12 -->|Yes| Keyboards[keyboards/<br/>VIA / WebHID]
+
     CachyOS --> End([Start Configuration])
     LogiOps --> End
     NodeJS --> End
@@ -1014,6 +1054,8 @@ flowchart TD
     PiHole --> End
     Networking --> End
     VM --> End
+    Android --> End
+    Keyboards --> End
 
     style Start fill:#e1f5ff
     style End fill:#c8e6c9
@@ -1027,6 +1069,8 @@ flowchart TD
     style PiHole fill:#607d8b,color:#fff
     style Networking fill:#3f51b5,color:#fff
     style VM fill:#795548,color:#fff
+    style Android fill:#009688,color:#fff
+    style Keyboards fill:#8bc34a,color:#fff
 ```
 
 **Module Selection:**
@@ -1036,10 +1080,13 @@ flowchart TD
 - For Node.js setup: `cd node_started/`
 - For Brother printer setup: `cd brother_dcp-t820dw/`
 - For shell commands learning: `cd shell-commands/`
-  - For package management: `cd linux-packages/`
-- For system optimization: `cd system-optimization/`
+- For package management: `cd linux-packages/`
+- For cleanup and maintenance: `cd system-optimization/`
 - For network-wide DNS blocking: `cd pi-hole/`
+- For networking fundamentals: `cd networking/`
+- For Android debloating: `cd android/`
 - For virtualization/VMs: `cd vm/`
+- For VIA keyboard configuration: `cd keyboards/`
 
 4. **Read the documentation:**
    Each module contains detailed README files with step-by-step instructions.
@@ -1084,10 +1131,9 @@ Contributions are welcome! If you have improvements, additional configurations, 
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/improvement`)
-3. Commit your changes (`git commit -am 'Add new configuration'`)
-4. Commit your changes with descriptive messages
-5. Push to the branch (`git push origin feature/improvement`)
-6. Open a Pull Request
+3. Commit your changes with a descriptive message (`git commit -am 'Add new configuration'`)
+4. Push to the branch (`git push origin feature/improvement`)
+5. Open a Pull Request
 
 **Guidelines:**
 

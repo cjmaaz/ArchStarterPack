@@ -58,7 +58,7 @@ grep "ERROR" data/logs/application.log
 ```mermaid
 graph TB
     subgraph PracticeEnvironment["Practice Environment"]
-        Practice[practice/<br/>Interactive Practice<br/>383 exercises]
+        Practice[practice/<br/>Interactive Practice<br/>393 exercises]
         Demos[demos/<br/>Watch Examples<br/>11 demo scripts]
         Data[data/<br/>Sample Files<br/>50+ files]
         Exercises[exercises/<br/>Guided Tutorials<br/>Future content]
@@ -163,7 +163,7 @@ sequenceDiagram
 5. After 3 wrong attempts, solution is shown
 6. Your progress is saved automatically
 
-**Available Commands (35 total, 383 exercises):**
+**Available Commands (36 total, 393 exercises):**
 
 **High Priority (Start Here):**
 
@@ -912,7 +912,7 @@ cd ../demos/exercises/intermediate
 ```bash
 cd shell-commands/practice-environment/practice
 ./practice-menu.sh
-# Complete all 35 practice files
+# Complete all 36 practice files
 ```
 
 **Solve Scenarios:**
@@ -1056,8 +1056,8 @@ You can ignore these if you're just starting out.
 
 ## 📊 Statistics
 
-- **35 Practice Command Files** - One for each documented command
-- **383 Total Exercises** - Beginner to expert level
+- **36 Practice Command Files** - One for each documented command
+- **393 Total Exercises** - Beginner to expert level
 - **11 Demo Scripts** - Guided demonstrations
 - **50+ Sample Data Files** - Logs, JSON, CSV, text, XML, archives
 - **4 Real-World Scenarios** - Challenge problems

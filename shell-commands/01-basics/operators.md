@@ -12,7 +12,7 @@ Understanding shell operators is fundamental to command line mastery.
 - [OR Operator `||`](#or-operator-)
 - [Semicolon `;`](#semicolon-)
 - [Background `&`](#background-)
-- [Subshell `()`](#subshell-)
+- [Subshell `()`](../03-combinations/chaining.md#subshell-execution-)
 - [Command Substitution `$()`](#command-substitution-)
 
 ---
@@ -479,7 +479,6 @@ done
 
 ---
 
-**Solutions in**: [Practice Beginner Solutions](../04-practice/beginner-solutions.md)
 
 ---
 

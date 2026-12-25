@@ -509,6 +509,5 @@ find . -name "*.log" -mtime +30 -delete
 
 ---
 
-**Solutions**: [find Practice Solutions](../04-practice/find-solutions.md)
 
 **Next**: [sort - Sort Lines](./sort.md)

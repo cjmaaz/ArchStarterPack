@@ -15,7 +15,7 @@ The interactive practice system has been successfully implemented with all featu
 
 ### Practice Files (✓ Complete)
 
-Created **35 practice files** covering all shell commands:
+Created **36 practice files** covering all shell commands:
 
 #### Text Processing (8 commands) ✓
 
@@ -76,7 +76,7 @@ Created **35 practice files** covering all shell commands:
 ## Statistics
 
 - **Total Practice Files**: 35
-- **Total Exercises**: 383
+- **Total Exercises**: 393
 - **Total Lines of Code**: ~18,000+
 - **Commands Covered**: All 34+ documented commands
 - **Validation Modes**: 6 (exact, numeric, contains, regex, lines, sorted)
@@ -121,9 +121,9 @@ Created **35 practice files** covering all shell commands:
 
 ## Verification Tests (All Passed ✓)
 
-1. **File Existence**: ✓ All 35 practice files present
+1. **File Existence**: ✓ All 36 practice files present
 2. **Infrastructure**: ✓ All core files exist
-3. **Exercise Count**: ✓ 383 exercises total
+3. **Exercise Count**: ✓ 393 exercises total
 4. **Engine Functions**: ✓ All 8 functions loaded correctly
 5. **Validation Logic**: ✓ All 6 modes working
 6. **Executable Permissions**: ✓ All scripts executable
@@ -292,7 +292,7 @@ Potential additions (not implemented):
 ✅ **All planned features implemented**
 ✅ **All tests passing**
 ✅ **System ready for production use**
-✅ **383 exercises across 35 commands**
+✅ **393 exercises across 36 commands**
 ✅ **Comprehensive documentation**
 ✅ **User-friendly interface**
 

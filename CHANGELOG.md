@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Shell Commands interactive practice** - 393 auto-validated exercises across 36 command files with progress tracking
+- **System Optimization module** (`system-optimization/`) - package/cache cleanup, memory and speed guides, maintenance scripts
+- **Linux Packages module** (`linux-packages/`) - AppImage, Flatpak sandboxing, AUR, and Wayland/X11 compatibility guides
+- **Networking module** (`networking/`) with Steam Link streaming guide, and **Keyboards** (`keyboards/via-webhid.md`)
+- `check-prerequisites.sh` checks for linux-packages, system-optimization, networking, android and vm modules, and reports the active power manager
+- Markdown link check and shellcheck in CI (`.github/workflows/lint.yml`)
 - **GPU, Gaming & Video Acceleration Cheat Sheet** (`cachy_os_config/GPU_GAMING_CHEATSHEET.md`) - `prime-run` launch options, Proton/shader cache cleanup, BTRFS CoW tuning, NVIDIA monitoring, Intel VA-API in Brave on Wayland
 - **Installed package list** (`linux-packages/package-lists/`) with `save-package-list.sh` to regenerate it, and `linux-packages/PACKAGES.md` with a categorized inventory, restore commands, and recommended additions/removals for the X507UF
 - **Pi-hole Network DNS Module** (`pi-hole/`) with quick start guide, router/DHCP wiring, and advanced docs for Unbound, IPv6-safe setup, and hardcoded DNS/DoH blocking.
@@ -61,6 +67,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- TLP config: invalid `schedutil` governor under `intel_pstate`, unknown keys (`NVIDIA_ASPM`, `USB_AUTOSUSPEND_ON_*`), renamed `RUNTIME_PM_DENYLIST`, ignored ASUS start-charge threshold
+- GRUB: `i915.enable_guc=3` → `2` (GuC submission unsupported on Kaby Lake), removed installer-only `nvme_load=YES`, clarified that RTD3 power management does nothing on Maxwell
+- NVIDIA install advice now uses the legacy `nvidia-580xx` branch required by the MX130
+- `check-prerequisites.sh` exited after the first check (`set -e` with `((count++))`)
+- Cleanup scripts: no longer wipe `/tmp` session sockets, no longer run `paru` as root, prompt before removing orphans (`--yes` to skip), use `paccache` to keep 2 cached versions
+- Docs: `pacman -Sc` does not keep 2 versions and its documented "dry run" deleted the cache; zswap/zram confusion; BTRFS swapfile steps; Flatpak IDs/flags; VIA `uaccess` rule ordering; Pi-hole v6 commands
+- Removed 17 links to non-existent `*-solutions.md` files; fixed duplicate exercise numbering in `intermediate.md`
 - Broken table of contents links in main README
 - Missing rollback instructions in NVIDIA configuration guide
 - Incomplete troubleshooting steps in deprecated NVIDIA guide
@@ -123,11 +136,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Planned for Next Release
 
-- Learning resources document with curated educational materials
 - Quick start guide for absolute beginners
 - Alternative configuration examples for different use cases
 - Validation scripts for configuration testing
-- System health check script
 
 ### Under Consideration
 

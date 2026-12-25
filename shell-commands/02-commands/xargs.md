@@ -525,6 +525,5 @@ sort | uniq -c | sort -nr > error_report.txt
 
 ---
 
-**Solutions**: [xargs Practice Solutions](../04-practice/xargs-solutions.md)
 
 **Next**: [find - Search Files](./find.md)

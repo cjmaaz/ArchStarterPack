@@ -524,6 +524,5 @@ awk 'NR==FNR {sum+=$1; count++; next} {if ($1 > sum/count) print $0, "ABOVE AVG"
 
 ---
 
-**Solutions**: [awk Practice Solutions](../04-practice/awk-solutions.md)
 
 **Next**: [tail/head - File Viewing](./tail-head.md)

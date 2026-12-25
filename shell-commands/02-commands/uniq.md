@@ -588,6 +588,5 @@ cat pass1.txt | tr '[:upper:]' '[:lower:]' | sort -u > final.txt
 
 ---
 
-**Solutions**: [uniq Practice Solutions](../04-practice/uniq-solutions.md)
 
 **Next**: [cut - Extract Columns](./cut.md)

@@ -32,11 +32,11 @@ graph TD
     Part3 --> P3D[Advanced Patterns]
 
     Part4 --> P4A[Beginner: 20 exercises]
-    Part4 --> P4B[Intermediate: 20 exercises]
+    Part4 --> P4B[Intermediate: 30 exercises]
     Part4 --> P4C[Advanced: 20 exercises]
-    Part4 --> P4D[Expert: 20 exercises]
+    Part4 --> P4D[Expert: 5 exercises + project ideas]
 
-    Part4_5 --> P45A[35 Practice Files<br/>383 Exercises]
+    Part4_5 --> P45A[36 Practice Files<br/>393 Exercises]
     Part4_5 --> P45B[Automatic Validation]
     Part4_5 --> P45C[Progress Tracking]
 
@@ -126,9 +126,9 @@ graph TD
 ### **Part 4: Practice Exercises**
 
 - [Beginner Level](./04-practice/beginner.md) - 20 exercises ✅
-- [Intermediate Level](./04-practice/intermediate.md) - 20 exercises ✅
+- [Intermediate Level](./04-practice/intermediate.md) - 30 exercises ✅
 - [Advanced Level](./04-practice/advanced.md) - 20 exercises ✅
-- [Expert Level](./04-practice/expert.md) - 20 exercises ✅
+- [Expert Level](./04-practice/expert.md) - 5 exercises + 15 project ideas ✅
 
 ### **Part 4.5: Interactive Practice System** ⭐ NEW!
 
@@ -140,8 +140,8 @@ The interactive practice system provides hands-on exercises where you **type com
 
 #### What's Included
 
-- **35 Practice Command Files** - One for each documented command
-- **383 Total Exercises** - Beginner to expert level
+- **36 Practice Command Files** - One for each documented command
+- **393 Total Exercises** - Beginner to expert level
 - **Automatic Validation** - System checks your commands and output
 - **Progress Tracking** - JSON-based progress saved per user
 - **Practice Menu System** - Interactive menu organized by category
@@ -249,7 +249,7 @@ gantt
     Track progress                      :w3d, after w3b, 1d
     section Week 4: Mastery
     Complete expert exercises            :w4a, after w3d, 2d
-    Master all 35 practice files        :w4b, after w4a, 3d
+    Master all 36 practice files        :w4b, after w4a, 3d
     Read SF CLI guides                  :w4c, after w4a, 1d
     Build automation scripts            :w4d, after w4b, 2d
 ```
@@ -284,7 +284,7 @@ gantt
 ### **Week 4: Mastery**
 
 1. Complete expert practice (1-20) from `04-practice/expert.md`
-2. **Master all commands:** Complete all 35 practice files
+2. **Master all commands:** Complete all 36 practice files
 3. **View mastery:** `./progress.sh mastered`
 4. Read SF CLI integration guides
 5. Build your own automation scripts
@@ -561,10 +561,10 @@ Complete all practice exercises to earn your "Shell Master" badge! 🏆
 - [ ] Advanced (20/20)
 - [ ] Expert (20/20)
 
-**Interactive Practice (383 exercises across 35 commands):**
+**Interactive Practice (393 exercises across 36 commands):**
 
 - Use `cd practice-environment/practice && ./progress.sh` to track your progress
-- Master all 35 command practice files
+- Master all 36 command practice files
 - Aim for 90%+ score on each command
 
 ---

@@ -697,28 +697,25 @@ main "$@"
 
 ---
 
-*[Exercises 6-20 would continue with similar expert-level patterns including: distributed systems monitoring, custom protocol handlers, advanced state machines, real-time data processing, infrastructure automation, security auditing, performance optimization frameworks, chaos engineering tools, etc.]*
+## Further Challenges (Project Ideas)
+
+Open-ended projects without worked solutions — build them using the patterns from Exercises 1-5.
+
+- **Distributed Lock Manager**: Implement distributed locking using filesystem or Redis
+- **Custom Load Balancer**: Create intelligent request distribution system
+- **Circuit Breaker Pattern**: Implement resilient service communication
+- **Event-Driven Architecture**: Build pub/sub system with named pipes
+- **Memory-Efficient Big Data**: Process TB-scale files with constant memory
+- **Custom Monitoring Agent**: System metrics collection and alerting
+- **Automated Capacity Planning**: Predictive resource allocation
+- **Security Audit Framework**: Comprehensive security checks
+- **Custom Package Manager**: Dependency resolution and installation
+- **Stream Processing Engine**: Real-time data transformation
+- **Chaos Engineering Tool**: Automated failure injection
+- **Performance Profiler**: Application performance analysis
+- **Custom Scheduler**: Cron-like job scheduling with dependencies
+- **Distributed Tracing**: Request tracking across systems
+- **Infrastructure as Code**: Automated environment provisioning
 
 ---
 
-## Exercise 6-20: Additional Expert Topics
-
-6. **Distributed Lock Manager**: Implement distributed locking using filesystem or Redis
-7. **Custom Load Balancer**: Create intelligent request distribution system
-8. **Circuit Breaker Pattern**: Implement resilient service communication
-9. **Event-Driven Architecture**: Build pub/sub system with named pipes
-10. **Memory-Efficient Big Data**: Process TB-scale files with constant memory
-11. **Custom Monitoring Agent**: System metrics collection and alerting
-12. **Automated Capacity Planning**: Predictive resource allocation
-13. **Security Audit Framework**: Comprehensive security checks
-14. **Custom Package Manager**: Dependency resolution and installation
-15. **Stream Processing Engine**: Real-time data transformation
-16. **Chaos Engineering Tool**: Automated failure injection
-17. **Performance Profiler**: Application performance analysis
-18. **Custom Scheduler**: Cron-like job scheduling with dependencies
-19. **Distributed Tracing**: Request tracking across systems
-20. **Infrastructure as Code**: Automated environment provisioning
-
----
-
-**Next**: [Advanced Solutions](./advanced-solutions.md)

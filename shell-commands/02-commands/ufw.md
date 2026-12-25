@@ -247,3 +247,4 @@ sudo apt update
 - **NAT/Firewalls:** [`../../networking/docs/nat-firewalls.md`](../../networking/docs/nat-firewalls.md)
 - **VM troubleshooting:** [`../../vm/docs/troubleshooting.md`](../../vm/docs/troubleshooting.md)
 - **Practice drills:** [`../../vm/practice/networking-drills.md`](../../vm/practice/networking-drills.md)
+- **Applied example (game streaming ports):** [`../../networking/SteamLinkSetup.md`](../../networking/SteamLinkSetup.md)

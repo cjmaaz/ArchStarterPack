@@ -557,6 +557,5 @@ cut -d ',' -f 3 data.csv | paste -sd+ | bc
 
 ---
 
-**Solutions**: [cut Practice Solutions](../04-practice/cut-solutions.md)
 
 **Next**: [wc - Word Count](./wc.md)

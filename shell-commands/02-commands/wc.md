@@ -590,6 +590,5 @@ done < file.csv
 
 ---
 
-**Solutions**: [wc Practice Solutions](../04-practice/wc-solutions.md)
 
 **Next**: [tr - Translate Characters](./tr.md)

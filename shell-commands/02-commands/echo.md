@@ -571,6 +571,5 @@ echo "+$(printf '%*s' $((LENGTH+2)) | tr ' ' '-')+"
 
 ---
 
-**Solutions**: [echo Practice Solutions](../04-practice/echo-solutions.md)
 
 **Next**: [xargs - Command Builder](./xargs.md)

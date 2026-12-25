@@ -41,6 +41,10 @@ If you’re here because “Pi-hole isn’t blocking,” you almost always have 
 
 ---
 
+## Applied guides
+
+- [Steam Link Setup](SteamLinkSetup.md) — stream games from the laptop to a TV/phone over the LAN: ports, `ufw` rules, Wi-Fi vs Ethernet
+
 ## How this connects to Pi-hole
 
 After finishing sections 1–3, Pi-hole configuration becomes straightforward:

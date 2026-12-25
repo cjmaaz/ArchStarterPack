@@ -54,9 +54,18 @@ Paste any error messages here
 ## Configuration Module
 
 Which module is affected?
-- [ ] CachyOS Configuration
+- [ ] CachyOS Configuration (TLP, GRUB, NVIDIA, GPU/gaming)
 - [ ] LogiOps (Mouse)
 - [ ] Node.js Setup
+- [ ] Brother Printer
+- [ ] Shell Commands / Practice Environment
+- [ ] Linux Packages (AppImage, Flatpak, AUR, package lists)
+- [ ] System Optimization (cleanup/maintenance scripts)
+- [ ] Pi-hole
+- [ ] Networking
+- [ ] Android Debloating
+- [ ] Virtualization (VM)
+- [ ] Keyboards (VIA)
 - [ ] Other (specify):
 
 ## What Have You Tried?

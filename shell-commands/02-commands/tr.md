@@ -543,6 +543,5 @@ tr -d '"' < messy.csv | tr -s ' ' | tr '\t' ','
 
 ---
 
-**Solutions**: [tr Practice Solutions](../04-practice/tr-solutions.md)
 
 **Next**: [ps - Process Status](./ps.md)

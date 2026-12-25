@@ -680,6 +680,5 @@ jq -S                    # Sort keys
 
 ---
 
-**Solutions**: [jq Practice Solutions](../04-practice/jq-solutions.md)
 
 **Next**: [xargs - Command Builder](./xargs.md)

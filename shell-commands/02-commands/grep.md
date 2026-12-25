@@ -601,6 +601,5 @@ grep "Failed password" /var/log/auth.log | grep -oE "\b([0-9]{1,3}\.){3}[0-9]{1,
 
 ---
 
-**Solutions**: [grep Practice Solutions](../04-practice/grep-solutions.md)
 
 **Next**: [sed - Stream Editor](./sed.md)

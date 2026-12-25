@@ -211,7 +211,7 @@ Always back up before proceeding.
 CPU_SCALING_GOVERNOR_ON_AC=performance  # Maximum frequency
 
 # Power saving on battery
-CPU_SCALING_GOVERNOR_ON_BAT=schedutil   # Dynamic scaling
+CPU_SCALING_GOVERNOR_ON_BAT=powersave   # intel_pstate: still scales dynamically
 
 # Alternative options (uncomment to use):
 # CPU_SCALING_GOVERNOR_ON_BAT=powersave  # Minimum frequency
@@ -261,7 +261,7 @@ fi
 - [ ] Documentation is updated
 - [ ] Changes are tested on real hardware
 - [ ] Commit messages are clear and descriptive
-- [ ] No merge conflicts with main branch
+- [ ] No merge conflicts with master branch
 - [ ] Added entry to CHANGELOG.md (if applicable)
 
 ### PR Template
@@ -366,7 +366,6 @@ Preferred testing:
 ## Questions?
 
 - Check the [FAQ](docs/FAQ.md)
-- Open a [Discussion](https://github.com/cjmaaz/ArchStarterPack/discussions)
 - Ask in [Issues](https://github.com/cjmaaz/ArchStarterPack/issues)
 
 ---

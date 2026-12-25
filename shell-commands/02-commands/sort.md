@@ -541,6 +541,5 @@ ps aux | awk '{print $3"\t"$4"\t"$11}' | sort -k 1,1nr -k 2,2nr
 
 ---
 
-**Solutions**: [sort Practice Solutions](../04-practice/sort-solutions.md)
 
 **Next**: [uniq - Filter Duplicate Lines](./uniq.md)

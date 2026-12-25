@@ -529,6 +529,5 @@ sort | uniq -c | sort -nr
 
 ---
 
-**Solutions**: [sed Practice Solutions](../04-practice/sed-solutions.md)
 
 **Next**: [awk - Text Processing](./awk.md)

@@ -534,6 +534,5 @@ head -n 1000 > time_window.log
 
 ---
 
-**Solutions**: [tail/head Practice Solutions](../04-practice/tail-head-solutions.md)
 
 **Next**: [cat - Concatenate](./cat.md)

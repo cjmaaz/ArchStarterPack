@@ -701,7 +701,7 @@ find . -name "*.conf" -type f -exec sed -i 's/oldDomain\.com/newDomain.com/g' {}
 
 ---
 
-## Exercise 10: Parse Docker Compose JSON
+## Exercise 20: Parse Docker Compose JSON
 **Task**: From docker-compose config, extract all service names and their image versions
 
 **Sample Input** (docker-compose.json):
@@ -740,7 +740,7 @@ db: postgres:13
 
 ---
 
-## Exercise 11: System Resource Monitoring
+## Exercise 21: System Resource Monitoring
 **Task**: Create a one-liner that shows CPU usage, memory usage, and disk usage on one line
 
 <details>
@@ -767,7 +767,7 @@ CPU: 15.3% | MEM: 4.2G/16G | DISK: 45%
 
 ---
 
-## Exercise 12: Archive Old Log Files
+## Exercise 22: Archive Old Log Files
 **Task**: Find all .log files older than 30 days, compress them into dated archives, and delete originals
 
 <details>
@@ -805,7 +805,7 @@ cat old_logs.txt | xargs rm
 
 ---
 
-## Exercise 13: Parse Nginx Access Log for Top URLs
+## Exercise 23: Parse Nginx Access Log for Top URLs
 **Task**: Find the top 10 most requested URLs from Nginx access log
 
 **Sample Input** (access.log):
@@ -848,7 +848,7 @@ awk -v total=$total '{printf "%5d (%5.1f%%) %s\n", $1, ($1/total*100), $2}'
 
 ---
 
-## Exercise 14: Monitor Disk Space Alert
+## Exercise 24: Monitor Disk Space Alert
 **Task**: Check if any partition is over 80% full and send an alert
 
 <details>
@@ -885,7 +885,7 @@ done
 
 ---
 
-## Exercise 15: Process Multiple JSON Files
+## Exercise 25: Process Multiple JSON Files
 **Task**: Merge all .json files in a directory into a single JSON array
 
 **Sample Files**:
@@ -922,7 +922,7 @@ jq -s 'map(select(. != null))' *.json > merged.json
 
 ---
 
-## Exercise 16: Extract and Format Git Commit History
+## Exercise 26: Extract and Format Git Commit History
 **Task**: Show last 10 commits with format: "Date - Author - Subject" (one line each)
 
 <details>
@@ -961,7 +961,7 @@ git log --pretty=format:"%ad - %an - %s" --date=short | grep "bugfix" | head -10
 
 ---
 
-## Exercise 17: Calculate Total File Sizes by Extension
+## Exercise 27: Calculate Total File Sizes by Extension
 **Task**: For each file extension in current directory, show total size
 
 <details>
@@ -998,7 +998,7 @@ csv       :    5234156 bytes
 
 ---
 
-## Exercise 18: Filter Package.json Scripts
+## Exercise 28: Filter Package.json Scripts
 **Task**: Extract all npm script names from package.json and list them
 
 **Sample Input** (package.json):
@@ -1049,7 +1049,7 @@ deploy  npm run build && deploy.sh
 
 ---
 
-## Exercise 19: Monitor Process Memory Usage
+## Exercise 29: Monitor Process Memory Usage
 **Task**: List top 10 processes by memory usage with formatted output
 
 <details>
@@ -1087,7 +1087,7 @@ postgres                6.2    3456
 
 ---
 
-## Exercise 20: Create Backup with Rotation
+## Exercise 30: Create Backup with Rotation
 **Task**: Create a backup of a directory, keep only the 5 most recent backups, delete older ones
 
 <details>

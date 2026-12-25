@@ -100,7 +100,7 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="eb2d", MODE="06
 
 ## ⚠️ Best Practices
 
-1.  **File Naming:** Prefix your rule files with a number (e.g., `99-custom.rules`). Rules are parsed in lexical order.
+1.  **File Naming:** Prefix your rule files with a number (e.g., `99-custom.rules`). Rules are parsed in lexical order. Rules that add `TAG+="uaccess"` must sort **before** `73-seat-late.rules` (use e.g. `70-custom.rules`), otherwise the tag is applied too late to grant the logged-in user access — see [VIA over WebHID](../../keyboards/via-webhid.md).
 2.  **Use `+=` for TAGs:** When adding tags, use `+=` to append rather than `=` to overwrite.
 3.  **Check Syntax:** One typo can prevent the rule from working.
 4.  **Use `ATTRS` carefully:** `ATTRS` matches up the device tree. Ensure you are matching the correct parent device attributes.
@@ -109,5 +109,6 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="eb2d", MODE="06
 
 ## 📚 Resources
 *   [Arch Wiki - udev](https://wiki.archlinux.org/title/Udev)
+*   Applied example: [VIA keyboard configurator over WebHID](../../keyboards/via-webhid.md)
 *   `man udev`
 *   `man udevadm`

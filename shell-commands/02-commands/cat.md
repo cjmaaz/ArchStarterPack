@@ -577,6 +577,5 @@ done > aggregated.log
 
 ---
 
-**Solutions**: [cat Practice Solutions](../04-practice/cat-solutions.md)
 
 **Next**: [echo - Print Text](./echo.md)

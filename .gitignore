@@ -3,63 +3,20 @@
 Thumbs.db
 .directory
 
-# Node.js
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-*.pdb
-*.egg-info/
-.env
-
-# Java
-*.class
-*.jar
-*.war
-*.ear
-*.iml
-target/
-
-# C/C++
-*.o
-*.obj
-*.exe
-*.dll
-*.so
-*.dylib
-
-# Go
-bin/
-*.exe
-*.test
-
-# Rust
-target/
-Cargo.lock
-
-# Dotnet
-bin/
-obj/
-*.dll
-*.exe
-
-# Logs
-*.log
-
-# IDEs and editors
+# Editors
 .vscode/
 .idea/
 *.swp
 *.swo
 
+# Logs
+*.log
+
+# Shell practice environment (per-user state)
+shell-commands/practice-environment/.setup_complete
+shell-commands/practice-environment/practice/.progress/
+
 # Misc
-dist/
-build/
-coverage/
+node_modules/
+.env
 .sfdx/
