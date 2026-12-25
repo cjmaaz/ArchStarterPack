@@ -122,10 +122,21 @@ Time: Consistent throughout day
 
 **How to do it:**
 
-**Look for the domain in logs:**
+**Primary methods (most reliable):**
+
+- **PCAPdroid** (no root): an on-device network monitor that shows every connection and DNS query attributed to the app (package/UID) that made it. Start a capture, filter by the domain, and read the app name directly. See [F-Droid: PCAPdroid](https://f-droid.org/en/packages/com.emanuelef.remote_capture/).
+- **`adb shell dumpsys netstats`**: shows per-UID network usage, so you can spot which UIDs are actively using data when the domain appears in Pi-hole:
+
+  ```bash
+  adb shell dumpsys netstats detail | grep -i uid=
+  ```
+
+**Secondary method: search logcat (hit-or-miss):**
+
+Android does not normally log DNS queries or per-app connections to logcat, so this only works when an app happens to log the hostname itself (e.g., in error messages).
 
 ```bash
-adb shell "logcat | grep -i 'allawnos.com'"
+adb shell "logcat -d | grep -i 'allawnos.com'"
 ```
 
 **What this does:**
@@ -155,14 +166,12 @@ adb shell pm list packages --uid 10145
 - **`--uid 10145`:** Filters by UID
 - **Shows package:** Displays package name(s) with that UID
 
-**Real-world example:**
+**Illustrative example:**
 
-**Step 1: Search logs:**
+**Step 1: Find the UID** (e.g., from PCAPdroid's connection details or `dumpsys netstats`). The output below is simplified for illustration; logcat does not print lines in this format:
 
-```bash
-$ adb shell "logcat | grep -i 'allawnos.com'"
-logcat: UID=10145 connecting to allawnos.com
-logcat: UID=10145 DNS query: allawnos.com
+```text
+UID 10145 → connection to allawnos.com
 ```
 
 **Step 2: Map UID to package:**

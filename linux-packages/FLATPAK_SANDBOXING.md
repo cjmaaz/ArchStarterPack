@@ -87,9 +87,9 @@
 
 **Problem:** Browser loses all settings every time you close it
 
-**Cause:** Sandbox can't write to home directory where settings stored
+**Cause:** Usually wrong ownership/permissions on `~/.var/app/<app-id>/` (apps can always write there; it's where Flatpak apps store settings), or a corrupted profile
 
-**Solution:** Grant sandbox access to home directory
+**Solution:** Check `flatpak info --show-permissions <app-id>` and fix the `~/.var/app/<app-id>/` directory. Granting home directory access does not fix persistence and weakens the sandbox. Use Flatseal (`com.github.tchx84.Flatseal`) to review permissions graphically.
 
 ---
 
@@ -117,7 +117,7 @@
 flatpak info <app-id>
 
 # Example for a browser:
-flatpak info org.zen.browser
+flatpak info app.zen_browser.zen
 # or
 flatpak info org.mozilla.firefox
 # or
@@ -137,9 +137,9 @@ flatpak info com.google.Chrome
 **Check browser info:**
 
 ```bash
-$ flatpak info org.zen.browser
+$ flatpak info app.zen_browser.zen
 Name: Zen Browser
-ID: org.zen.browser
+ID: app.zen_browser.zen
 Version: 1.0.0
 Runtime: org.freedesktop.Platform/x86_64/22.08
 ...
@@ -155,10 +155,11 @@ Runtime: org.freedesktop.Platform/x86_64/22.08
 
 ```bash
 # See what permissions/overrides are currently set
-flatpak override --show <app-id>
+flatpak override --show <app-id>         # system-wide overrides
+flatpak override --user --show <app-id>  # user overrides (stored separately)
 
 # Example:
-flatpak override --show org.zen.browser
+flatpak override --user --show app.zen_browser.zen
 ```
 
 **What output shows:**
@@ -173,7 +174,7 @@ flatpak override --show org.zen.browser
 **Check overrides:**
 
 ```bash
-$ flatpak override --show org.zen.browser
+$ flatpak override --user --show app.zen_browser.zen
 [Context]
 filesystems=home
 ...
@@ -203,7 +204,7 @@ ls -la ~/.var/app/<app-id>/
 ls -ld ~/.var/app/<app-id>/
 
 # Example:
-ls -la ~/.var/app/org.zen.browser/
+ls -la ~/.var/app/app.zen_browser.zen/
 ```
 
 **What to look for:**
@@ -243,7 +244,7 @@ ls -la ~/.var/app/org.zen.browser/
 **Check directory:**
 
 ```bash
-$ ls -la ~/.var/app/org.zen.browser/
+$ ls -la ~/.var/app/app.zen_browser.zen/
 total 0
 drwxr-xr-x 2 root root 4096 Jan 15 10:00 .
 # Wrong ownership (root instead of user) ❌
@@ -252,8 +253,8 @@ drwxr-xr-x 2 root root 4096 Jan 15 10:00 .
 **Fix ownership:**
 
 ```bash
-$ sudo chown -R $USER:$USER ~/.var/app/org.zen.browser/
-$ ls -la ~/.var/app/org.zen.browser/
+$ sudo chown -R $USER:$USER ~/.var/app/app.zen_browser.zen/
+$ ls -la ~/.var/app/app.zen_browser.zen/
 total 0
 drwxr-xr-x 2 user user 4096 Jan 15 10:00 .
 # Correct ownership ✅
@@ -289,8 +290,8 @@ sudo chown -R $USER:$USER ~/.var/app/<app-id>/
 chmod -R u+w ~/.var/app/<app-id>/
 
 # Example for Zen Browser:
-sudo chown -R $USER:$USER ~/.var/app/org.zen.browser/
-chmod -R u+w ~/.var/app/org.zen.browser/
+sudo chown -R $USER:$USER ~/.var/app/app.zen_browser.zen/
+chmod -R u+w ~/.var/app/app.zen_browser.zen/
 ```
 
 **What each command does:**
@@ -317,23 +318,23 @@ chmod -R u+w ~/.var/app/org.zen.browser/
 **Before:**
 
 ```bash
-$ ls -ld ~/.var/app/org.zen.browser/
-drwxr-xr-x 2 root root 4096 Jan 15 10:00 ~/.var/app/org.zen.browser/
+$ ls -ld ~/.var/app/app.zen_browser.zen/
+drwxr-xr-x 2 root root 4096 Jan 15 10:00 ~/.var/app/app.zen_browser.zen/
 # Owned by root, not writable by user ❌
 ```
 
 **Fix:**
 
 ```bash
-$ sudo chown -R $USER:$USER ~/.var/app/org.zen.browser/
-$ chmod -R u+w ~/.var/app/org.zen.browser/
+$ sudo chown -R $USER:$USER ~/.var/app/app.zen_browser.zen/
+$ chmod -R u+w ~/.var/app/app.zen_browser.zen/
 ```
 
 **After:**
 
 ```bash
-$ ls -ld ~/.var/app/org.zen.browser/
-drwxrwxr-x 2 user user 4096 Jan 15 10:00 ~/.var/app/org.zen.browser/
+$ ls -ld ~/.var/app/app.zen_browser.zen/
+drwxrwxr-x 2 user user 4096 Jan 15 10:00 ~/.var/app/app.zen_browser.zen/
 # Owned by user, writable ✅
 ```
 
@@ -367,7 +368,7 @@ flatpak override --user --filesystem=~/Documents <app-id>
 flatpak override --user --filesystem=~/Downloads <app-id>
 
 # Example:
-flatpak override --user --filesystem=home org.zen.browser
+flatpak override --user --filesystem=home app.zen_browser.zen
 ```
 
 **What each command does:**
@@ -395,7 +396,7 @@ flatpak override --user --filesystem=home org.zen.browser
 **Apply override:**
 
 ```bash
-$ flatpak override --user --filesystem=home org.zen.browser
+$ flatpak override --user --filesystem=home app.zen_browser.zen
 ```
 
 **After override:**
@@ -405,17 +406,20 @@ $ flatpak override --user --filesystem=home org.zen.browser
 
 **When to use:** When app needs to save data but can't access filesystem.
 
-### Solution 3: Disable Sandboxing (Not Recommended)
+### Solution 3: Broaden Sandbox Permissions (Not Recommended)
 
 **⚠️ Warning:** This reduces security. Only use if other solutions don't work.
 
 ```bash
-# Completely disable sandboxing (use with caution)
-flatpak override --user --nofilesystem=home <app-id>
+# Broaden access (use with caution)
+flatpak override --user --filesystem=home <app-id>   # or --filesystem=host for the whole filesystem
 flatpak override --user --socket=fallback-x11 <app-id>
 flatpak override --user --socket=wayland <app-id>
 flatpak override --user --socket=pulseaudio <app-id>
 flatpak override --user --device=all <app-id>
+
+# Undo all of the above (back to the app's default permissions)
+flatpak override --user --reset <app-id>
 ```
 
 ### Solution 4: Reset Application Data
@@ -437,8 +441,9 @@ rm -rf ~/.var/app/<app-id>/
 Sometimes multiple overrides conflict:
 
 ```bash
-# View all overrides
+# View all overrides (system and user overrides are separate)
 flatpak override --show <app-id>
+flatpak override --user --show <app-id>
 
 # Remove all overrides and start fresh
 flatpak override --user --reset <app-id>
@@ -458,23 +463,24 @@ flatpak override --user --filesystem=home <app-id>
 **Solution:**
 
 ```bash
-# Step 1: Check current overrides
-flatpak override --show org.zen.browser
+# Step 1: Check current permissions and overrides
+flatpak info --show-permissions app.zen_browser.zen
+flatpak override --user --show app.zen_browser.zen
 
 # Step 2: Grant home directory access
-flatpak override --user --filesystem=home org.zen.browser
+flatpak override --user --filesystem=home app.zen_browser.zen
 
 # Step 3: Fix directory permissions
-sudo chown -R $USER:$USER ~/.var/app/org.zen.browser/
-chmod -R u+w ~/.var/app/org.zen.browser/
+sudo chown -R $USER:$USER ~/.var/app/app.zen_browser.zen/
+chmod -R u+w ~/.var/app/app.zen_browser.zen/
 
 # Step 4: Restart browser
-flatpak run org.zen.browser
+flatpak run app.zen_browser.zen
 ```
 
 ### Common Browser App IDs
 
-- **Zen Browser:** `org.zen.browser`
+- **Zen Browser:** `app.zen_browser.zen`
 - **Firefox:** `org.mozilla.firefox`
 - **Chrome:** `com.google.Chrome`
 - **Chromium:** `org.chromium.Chromium`
@@ -504,10 +510,11 @@ flatpak list | grep <app-name>
 
 ```bash
 # Get app ID
-APP_ID=$(flatpak list | grep <app-name> | awk '{print $1}')
+APP_ID=$(flatpak list --app --columns=application | grep -i <app-name>)
 
-# Check overrides
-flatpak override --show $APP_ID
+# Check permissions and overrides
+flatpak info --show-permissions $APP_ID
+flatpak override --user --show $APP_ID
 
 # Check directory
 ls -la ~/.var/app/$APP_ID/
@@ -541,11 +548,13 @@ flatpak run $APP_ID
 
 ### For Applications That Need Persistent Data
 
-```bash
-# Always grant home directory access
-flatpak override --user --filesystem=home <app-id>
+Apps can always write to their own `~/.var/app/<app-id>/` directory, so granting home access does not fix persistence and weakens the sandbox. Check what the app already has first, and grant only specific directories if needed:
 
-# For browsers, also grant:
+```bash
+# Review current permissions (or use Flatseal: com.github.tchx84.Flatseal)
+flatpak info --show-permissions <app-id>
+
+# For browsers, grant only specific directories if needed:
 flatpak override --user --filesystem=~/Downloads <app-id>
 flatpak override --user --filesystem=~/Documents <app-id>
 ```
@@ -554,7 +563,7 @@ flatpak override --user --filesystem=~/Documents <app-id>
 
 ```bash
 # Grant network access (usually enabled by default)
-flatpak override --user --socket=network <app-id>
+flatpak override --user --share=network <app-id>
 ```
 
 ### For Applications That Need Device Access
@@ -642,7 +651,8 @@ chmod -R u+w ~/.var/app/<app-id>/
 **Check what's wrong:**
 
 ```bash
-flatpak override --show <app-id>
+flatpak info --show-permissions <app-id>
+flatpak override --user --show <app-id>
 ls -la ~/.var/app/<app-id>/
 ```
 

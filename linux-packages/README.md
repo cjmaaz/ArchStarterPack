@@ -14,6 +14,7 @@ This document explains:
 - **[AUR Package Installation](./AUR_INSTALLATION.md)** - Building and maintaining packages from the Arch User Repository
 - **[Flatpak Sandboxing Issues](./FLATPAK_SANDBOXING.md)** - Troubleshooting browser settings and data persistence
 - **[Installed Packages & Recommendations](./PACKAGES.md)** - Saved package list of the main machine, restore commands, and suggested additions/removals
+- **[Display Protocol Compatibility (Wayland / X11)](./WM.md)** - Why some apps show blank windows on Wayland and how to force an X11/XWayland backend
 
 It is written for:
 
@@ -228,7 +229,7 @@ Install it once:
 sudo pacman -S fuse2
 ```
 
-Without this, AppImages may silently fail when launched.
+Without this, AppImages may silently fail when launched. Newer AppImages built with the static type2 runtime don't need `fuse2`, but many AppImages still do.
 
 ---
 
@@ -248,7 +249,7 @@ If it launches successfully, the AppImage itself is working correctly.
 
 **Why this matters for package management:**
 
-- **Long-running installations:** Package installations that take time
+- **Long-running downloads:** Large files (ISOs, AppImages) that take time
 - **AppImage updates:** Updating AppImages in the background
 - **Flatpak operations:** Long-running Flatpak installs or updates
 - **Background services:** Applications that should run continuously
@@ -257,8 +258,10 @@ If it launches successfully, the AppImage itself is working correctly.
 
 - Installing large Flatpak applications
 - Running AppImages that perform long operations
-- Updating multiple packages
+- Downloading large files
 - Running applications that should survive terminal closure
+
+> **⚠️ Warning:** Never background or detach `pacman`/`paru` (e.g., `paru -Syu &`, `nohup paru ... & disown`). System upgrades and installs prompt for your sudo password and confirmations, and an interrupted or unattended upgrade can leave the system in a broken state. Always run them in the foreground.
 
 ### Background Execution with `&`
 
@@ -271,8 +274,8 @@ If it launches successfully, the AppImage itself is working correctly.
 # Run Flatpak install in background
 flatpak install flathub org.gimp.GIMP &
 
-# Run package update in background
-paru -Syu &
+# Run a large download in background
+curl -LO https://example.com/large-file.iso &
 ```
 
 **What this does:**
@@ -377,14 +380,14 @@ nohup appimageupdate ~/.local/bin/myapp > update.log 2>&1 & disown
 # Close terminal - update continues ✅
 ```
 
-**Package updates:**
+**Large download:**
 
 ```bash
-# System update in background
-nohup paru -Syu > update.log 2>&1 & disown
+# Download a large file in background
+nohup curl -LO https://example.com/large-file.iso > download.log 2>&1 & disown
 
-# Close terminal - update continues ✅
-# Check progress: tail -f update.log
+# Close terminal - download continues ✅
+# Check progress: tail -f download.log
 ```
 
 ### Using `setsid` for Complete Detachment
@@ -432,14 +435,14 @@ nohup flatpak install flathub org.gimp.GIMP > install.log 2>&1 & disown
 flatpak install flathub org.gimp.GIMP & disown
 ```
 
-**2. Use `nohup` for installations and updates:**
+**2. Use `nohup` for long downloads:**
 
 ```bash
 # Good: Use nohup for long operations
-nohup paru -Syu > update.log 2>&1 & disown
+nohup curl -LO https://example.com/large-file.iso > download.log 2>&1 & disown
 
 # Less ideal: Just & disown
-paru -Syu & disown
+curl -LO https://example.com/large-file.iso & disown
 ```
 
 **3. Track PIDs for monitoring:**
@@ -495,13 +498,13 @@ nohup flatpak install flathub org.gimp.GIMP > install.log 2>&1 & disown
 # Monitor: tail -f install.log
 ```
 
-#### Example 3: Multiple Package Updates
+#### Example 3: Multiple Large Downloads
 
 ```bash
-# Update multiple packages, survive terminal closure
-nohup paru -S package1 package2 package3 > updates.log 2>&1 & disown
+# Download several files, survive terminal closure
+nohup curl -LO https://example.com/file1.iso -LO https://example.com/file2.iso > downloads.log 2>&1 & disown
 
-# Close terminal - updates continue ✅
+# Close terminal - downloads continue ✅
 ```
 
 #### Example 4: AppImage Update with Monitoring
@@ -866,8 +869,10 @@ Some AppImages support automatic updates via `AppImageUpdate`. Check if your App
 If update information is available, you can update:
 
 ```bash
-# Install AppImageUpdate (AUR)
-paru -S appimageupdate
+# Install AppImageUpdate: download the AppImage from
+# https://github.com/AppImageCommunity/AppImageUpdate/releases
+mv ~/Downloads/appimageupdatetool-*-x86_64.AppImage ~/.local/bin/appimageupdate
+chmod +x ~/.local/bin/appimageupdate
 
 # Update the AppImage
 appimageupdate ~/.local/bin/myapp
@@ -962,8 +967,10 @@ If checksums don't match, **do not run** the AppImage.
 - **Avoid running as root**: Never use `sudo` with AppImages unless absolutely necessary
 - **Check file permissions**: Ensure only you can execute:
   ```bash
+  chmod 700 ~/.local/bin/myapp
   ls -l ~/.local/bin/myapp
-  # Should show: -rwxr-xr-x (owner executable, others not)
+  # Should show: -rwx------ (owner only)
+  # (-rwxr-xr-x / 755 means everyone can read and execute; only the owner can write)
   ```
 
 ### Sandboxing Considerations
@@ -1169,9 +1176,10 @@ For software not available as AppImage or Flatpak, the **Arch User Repository (A
 |-------------|-------------|
 | Notion | `notion-app-electron` |
 | Spotify | `spotify` |
-| Discord | `discord` |
-| Visual Studio Code | `visual-studio-code-bin` |
+| Visual Studio Code (Microsoft build) | `visual-studio-code-bin` |
 | Zoom | `zoom` |
+
+**Not AUR (official `extra` repo):** Discord is `sudo pacman -S discord`, and the open-source VS Code build is `sudo pacman -S code` (use `visual-studio-code-bin` from the AUR only if you need the Microsoft build, e.g. for the official Marketplace).
 
 **Quick install with paru:**
 
@@ -1203,14 +1211,7 @@ Using an AUR helper:
 paru -S appimagelauncher-bin
 ```
 
-**For long-running installations:** If the installation takes time, you can run it in the background:
-
-```bash
-# Install in background, survive terminal closure
-nohup paru -S appimagelauncher-bin > install.log 2>&1 & disown
-
-# Monitor progress: tail -f install.log
-```
+Run it in the foreground: `paru` prompts for confirmations and your sudo password, so never background it with `nohup`/`& disown`.
 
 Recommended choice:
 

@@ -18,7 +18,16 @@ A curated collection of learning materials to help you understand the concepts a
 - [Hardware & Drivers](#hardware--drivers)
 - [Shell Scripting](#shell-scripting)
 - [Development Tools](#development-tools)
+- [Input Devices & Peripherals](#input-devices--peripherals)
+- [Video Tutorials](#video-tutorials)
+- [Books](#books)
+- [Community Resources](#community-resources)
+- [Specific Topics from ArchStarterPack](#specific-topics-from-archstarterpack)
 - [Pi-hole & DNS Fundamentals](#pi-hole--dns-fundamentals)
+- [Learning Paths](#learning-paths)
+- [Tips for Learning](#tips-for-learning)
+- [Stay Updated](#stay-updated)
+- [Contributing to This List](#contributing-to-this-list)
 
 ---
 
@@ -183,7 +192,7 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 
 - [Arch Wiki: CPU Frequency Scaling](https://wiki.archlinux.org/title/CPU_frequency_scaling)
 - [Kernel Documentation: Intel P-State](https://www.kernel.org/doc/html/latest/admin-guide/pm/intel_pstate.html)
-- Understanding governors: performance, powersave, schedutil
+- Understanding governors: performance, powersave, schedutil (schedutil isn't available under `intel_pstate` active mode; only performance and powersave are)
 - Level: Intermediate
 
 **CPU Governors Explained**
@@ -211,7 +220,7 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 
 **Power Profiles Daemon**
 
-- [Arch Wiki: power-profiles-daemon](https://wiki.archlinux.org/title/Power_profiles_daemon)
+- [Arch Wiki: power-profiles-daemon](https://wiki.archlinux.org/title/CPU_frequency_scaling#power-profiles-daemon)
 - Alternative to TLP (choose one)
 - Level: Beginner
 
@@ -244,8 +253,8 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 
 **Intel Graphics Optimization**
 
-- [01.org: Linux Graphics](https://01.org/linuxgraphics)
-- Official Intel Linux graphics documentation
+- [Kernel Documentation: i915](https://docs.kernel.org/gpu/i915.html)
+- Official i915 driver documentation
 - Level: Advanced
 
 ### NVIDIA
@@ -332,7 +341,7 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 
 - [Shell Commands README](../shell-commands/README.md) - Start here!
 - Complete course from beginner to expert
-- 80+ hands-on practice exercises with solutions
+- Reading exercises across four levels, plus interactive practice with 393 exercises in 36 command files
 - Real-world patterns and recipes
 - Level: Beginner to Expert
 
@@ -341,7 +350,7 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 - **Basics:** Operators, redirection, piping
 - **Commands:** 40+ essential tools (grep, sed, awk, jq, curl, find, xargs, etc.)
 - **Combinations:** Piping patterns, command chaining, advanced workflows
-- **Practice:** 20 beginner + 20 intermediate + 20 advanced + 20 expert exercises
+- **Practice:** Reading exercises across four levels (beginner, intermediate, advanced, expert) and 393 interactive exercises in 36 command files
 - **Salesforce:** SF CLI patterns, log analysis, deployment automation
 - **Linux Systems:** Web servers, Docker, network analysis, system monitoring
 
@@ -350,7 +359,7 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 1. [Shell Operators](../shell-commands/01-basics/operators.md) - Pipes, redirects, chaining
 2. [Essential Commands](../shell-commands/02-commands/) - grep, sed, awk, jq, and more
 3. [Piping Patterns](../shell-commands/03-combinations/piping.md) - Chain commands effectively
-4. [Practice Exercises](../shell-commands/04-practice/) - 80 problems with solutions
+4. [Practice Exercises](../shell-commands/04-practice/) - Reading exercises across four levels
 5. [Salesforce Patterns](../shell-commands/05-salesforce/) - SF CLI automation
 
 **Time Commitment:** 4-6 weeks self-paced (1-2 hours per week)
@@ -455,7 +464,6 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 
 **Arch Linux**
 
-- [EF - Tech Made Simple](https://www.youtube.com/@ef-techmade-simple)
 - [Mental Outlaw](https://www.youtube.com/@MentalOutlaw)
 
 **System Administration**
@@ -531,7 +539,7 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 **Must Read:**
 
 1. [LogiOps GitHub](https://github.com/PixlOne/logiops)
-2. [LogiOps Configuration Examples](https://github.com/PixlOne/logiops/tree/master/examples)
+2. [LogiOps Wiki (configuration)](https://github.com/PixlOne/logiops/wiki)
 
 **Nice to Have:**
 
@@ -567,10 +575,11 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 
 **Practice Path:**
 
-1. [Beginner Exercises](../shell-commands/04-practice/beginner.md) - 20 problems
-2. [Intermediate Exercises](../shell-commands/04-practice/intermediate.md) - 20 problems
-3. [Advanced Exercises](../shell-commands/04-practice/advanced.md) - 20 problems
-4. [Expert Exercises](../shell-commands/04-practice/expert.md) - 20 problems
+1. [Beginner Exercises](../shell-commands/04-practice/beginner.md)
+2. [Intermediate Exercises](../shell-commands/04-practice/intermediate.md)
+3. [Advanced Exercises](../shell-commands/04-practice/advanced.md)
+4. [Expert Exercises](../shell-commands/04-practice/expert.md)
+5. Interactive practice - 393 exercises in 36 command files
 
 **Salesforce Developers:**
 
@@ -676,7 +685,7 @@ This repo includes a comprehensive virtualization learning track for KVM/QEMU/li
 1. Master xargs, find, and complex pipelines
 2. Complete advanced exercises 11-20
 3. Study [Salesforce CLI patterns](../shell-commands/05-salesforce/sf-cli-patterns.md)
-4. Complete expert exercises 1-20
+4. Complete the expert exercises
 
 **Week 5-6: Real-World Application**
 

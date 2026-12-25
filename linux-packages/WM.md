@@ -1,5 +1,7 @@
 # Display Protocol Compatibility (Wayland / X11) — Guidance
 
+**Back to:** [Linux Package Management](./README.md)
+
 Some pre-compiled executables — especially those using GPU-accelerated or native GUI toolkits — may fail to render a usable window on Linux desktops using **Wayland**. Instead of showing their interface, the application might open a blank or unresponsive window, log warnings about surfaces, or quit unexpectedly.
 
 This document explains **why that happens**, what the difference between Wayland and X11 is, and how users can work around it.
@@ -125,22 +127,26 @@ Warning: disabling presentation
 
 There are several strategies to improve compatibility or work around issues on Wayland systems:
 
-### Use an X11 (Xorg) Session
+### Run Through XWayland
 
-Many Linux desktop environments let you choose **X11 instead of Wayland** at the login screen. If the executable is built with X11 support, running it under an Xorg session often fixes rendering issues.
+KDE Plasma 6.8 is Wayland-only (the Plasma X11 session has been removed), so switching to an X11 session at login is no longer an option. Instead, X11-only applications run through **XWayland**, an X server that runs inside the Wayland session. Apps that only speak X11 use it automatically; apps that try Wayland and fail can be told to use their X11 backend instead (below).
 
-### Force X11 Compatibility
+### Force X11 Compatibility (per app)
 
-You can sometimes coax applications into using an X11 backend using environment variables, depending on how the application was built. For example:
+You can sometimes coax applications into using an X11 backend (via XWayland) using environment variables or flags, depending on how the application was built. For example:
 
 ```bash
+# GTK apps
 GDK_BACKEND=x11 ./your-app
-```
 
-or
+# Qt apps
+QT_QPA_PLATFORM=xcb ./your-app
 
-```bash
+# SDL apps
 SDL_VIDEODRIVER=x11 ./your-app
+
+# Electron/Chromium-based apps
+./your-app --ozone-platform=x11
 ```
 
 This doesn’t work for every build, but it can help when the executable supports X11 fallbacks.
@@ -169,8 +175,8 @@ When a graphical frontend fails to run under Wayland and no fixes are available,
 
 Wayland is increasingly common on modern Linux desktops, but not all executables — particularly GPU/graphics-dependent ones — handle it by default. If you encounter a blank, unresponsive window:
 
-- Try running under **X11**.
-- Experiment with **environment variables** to force an X11 backend.
+- Run it through **XWayland** (on Plasma 6.8 there is no X11 session to switch to).
+- Experiment with **environment variables or flags** (`QT_QPA_PLATFORM=xcb`, `GDK_BACKEND=x11`, `--ozone-platform=x11`) to force an X11 backend.
 - Check whether the executable supports Wayland or needs extra dependencies.
 - Use alternative interfaces (like CLI) when available.
 

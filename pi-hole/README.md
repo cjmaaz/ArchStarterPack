@@ -928,7 +928,7 @@ pi@192.168.0.109's password:
 - **Permission denied:** Check file permissions on `~/.ssh/known_hosts`
 - **Still can't connect:** Check Pi SSH is running, check network connectivity
 
-**Learn more:** See [`../shell-commands/02-commands/ssh.md`](../shell-commands/02-commands/ssh.md) for detailed SSH usage.
+**Learn more:** See the [`ssh(1)` man page](https://man.archlinux.org/man/ssh.1) for detailed SSH usage.
 
 ### Issue 3: Pi-hole Down = No Internet
 

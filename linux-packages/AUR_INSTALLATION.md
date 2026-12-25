@@ -41,7 +41,7 @@ It is written for:
 
 **The AUR fills gaps for:**
 
-- Proprietary software (Notion, Spotify, Discord, etc.)
+- Proprietary software (Notion, Spotify, Zoom, etc.; note that Discord is in the official `extra` repo: `sudo pacman -S discord`)
 - Niche applications with small user bases
 - Newer versions of software before they reach official repos
 - Forks and modified versions of existing software
@@ -317,7 +317,13 @@ makepkg -si --noconfirm
 
 ### Installing paru (Recommended for CachyOS)
 
-CachyOS typically has `paru` available. If not installed:
+On CachyOS, `paru` is in the CachyOS repository:
+
+```bash
+sudo pacman -S paru
+```
+
+On other Arch-based systems, build it from the AUR:
 
 ```bash
 # Install paru from AUR (manually, just this once)
@@ -440,7 +446,7 @@ rm -rf ~/.config/AppName
 
 ```bash
 # Remove the conflicting package first
-sudo pacman -R conflicting-package
+sudo pacman -Rns conflicting-package
 
 # Then install the new one
 makepkg -si
@@ -465,7 +471,7 @@ makepkg -si
 | Application | AUR Package(s) |
 |-------------|----------------|
 | Spotify | `spotify` |
-| Discord | `discord`, `discord-canary` |
+| Discord Canary | `discord-canary` (stable Discord is in `extra`: `sudo pacman -S discord`) |
 | Visual Studio Code | `visual-studio-code-bin` |
 | Zoom | `zoom` |
 | Slack | `slack-desktop` |
@@ -525,7 +531,7 @@ paru -Syu
 ### Remove an AUR Package
 
 ```bash
-sudo pacman -R package-name
+sudo pacman -Rns package-name
 ```
 
 ---
@@ -538,4 +544,4 @@ sudo pacman -R package-name
 
 ---
 
-This guide applies to any AUR package. The Notion example demonstrates the workflow, but the same steps work for Spotify, Discord, Visual Studio Code, or any other software available in the AUR.
+This guide applies to any AUR package. The Notion example demonstrates the workflow, but the same steps work for Spotify, Zoom, Visual Studio Code, or any other software available in the AUR.

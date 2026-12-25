@@ -57,13 +57,17 @@ Before starting, ensure you have:
 2. **Install packages:**
 
    ```bash
-   sudo pacman -S qemu-full virt-manager virt-viewer dnsmasq bridge-utils libvirt edk2-ovmf
+   sudo pacman -S qemu-full virt-manager virt-viewer dnsmasq libvirt edk2-ovmf
    ```
+
+   `bridge-utils` (`brctl`) is deprecated; bridges are managed with iproute2 (`ip link`, `bridge`) or `nmcli`, which are already installed. Install `bridge-utils` only if you need `brctl` for legacy scripts.
 
 3. **Enable libvirt:**
 
    ```bash
    sudo systemctl enable --now libvirtd
+   # or socket-activated (starts libvirtd on demand):
+   # sudo systemctl enable --now libvirtd.socket
    ```
 
 4. **Add user to libvirt group:**

@@ -19,6 +19,12 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 **Context:** Firmware interface for power management, hardware configuration, and thermal management
 **Used in:** CachyOS power configurations
 
+### AppImage
+
+**Definition:** Self-contained portable application format (single executable file, no installation)
+**Context:** Run with `chmod +x App.AppImage && ./App.AppImage`; many still need `fuse2`
+**Learn More:** [Linux Packages](../linux-packages/README.md)
+
 ### Arch Linux
 
 **Definition:** A lightweight, flexible Linux distribution that follows a rolling-release model
@@ -31,6 +37,12 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 **Context:** Used when a device needs a MAC to send a frame to a local IP
 **Used in:** Understanding “same subnet but unreachable” issues
 **Learn More:** [Layer 2 (MAC/ARP)](../networking/docs/layer2-mac-arp.md), [`arp` command](../shell-commands/02-commands/arp.md)
+
+### AUR (Arch User Repository)
+
+**Definition:** Community-driven repository of PKGBUILD build scripts for Arch Linux
+**Context:** Packages are built locally with an AUR helper like `paru`; not officially supported, so review PKGBUILDs
+**Learn More:** [AUR Installation](../linux-packages/AUR_INSTALLATION.md)
 
 ### awk
 
@@ -60,6 +72,12 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 **Definition:** Basic Input/Output System
 **Context:** Firmware that initializes hardware during boot; controls fan speed on ASUS X507UF
 
+### BTRFS
+
+**Definition:** Copy-on-write Linux filesystem with subvolumes, snapshots, and transparent compression
+**Context:** CachyOS default root filesystem; root lives in the `@` subvolume (mount with `-o subvol=@` from a live USB)
+**Learn More:** [Troubleshooting](TROUBLESHOOTING.md#boot-from-live-usb-and-repair)
+
 ---
 
 ## C
@@ -79,9 +97,11 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 **Definition:** Kernel component that controls CPU frequency scaling
 **Types:**
 
-- `performance` - Maximum frequency always
-- `powersave` - Minimum frequency prioritized
-- `schedutil` - Dynamic based on load (balanced)
+- `performance` - Prefers maximum frequency
+- `powersave` - Under `intel_pstate` active mode, dynamic scaling (not "always minimum")
+- `schedutil` / `ondemand` - Dynamic based on load; only available with `acpi-cpufreq` or `intel_cpufreq` (passive mode)
+
+**Note:** With `intel_pstate` active (as on the ASUS X507UF), only `performance` and `powersave` exist.
 
 ### CPUFreq
 
@@ -177,6 +197,12 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 
 ## F
 
+### Flatpak
+
+**Definition:** Distribution-independent app packaging format with sandboxed runtimes
+**Context:** Installed from Flathub; permissions managed with `flatpak override` or Flatseal
+**Learn More:** [Flatpak Sandboxing](../linux-packages/FLATPAK_SANDBOXING.md)
+
 ### Fish Shell
 
 **Definition:** Friendly Interactive SHell - user-friendly command-line shell
@@ -253,8 +279,8 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 
 ### GuC (Graphics Micro Controller)
 
-**Definition:** Intel GPU microcontroller for power management
-**Context:** `i915.enable_guc=3` enables GuC and HuC for better efficiency
+**Definition:** Intel GPU microcontroller for workload scheduling/submission and power management
+**Context:** On Kaby Lake (Gen9), GuC submission isn't supported, so `i915.enable_guc=3` gains nothing; `i915.enable_guc=2` (load HuC firmware only) is the meaningful value used in this repo
 
 ---
 
@@ -275,10 +301,10 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 **Definition:** High-Definition Multimedia Interface
 **Context:** External display connector; on Optimus laptops, wired to NVIDIA GPU
 
-### HuC (HDCP Micro Controller)
+### HuC (HEVC/H.265 Micro Controller)
 
-**Definition:** Intel GPU microcontroller for media DRM
-**Context:** Enabled with GuC for hardware-accelerated media playback
+**Definition:** Intel GPU microcontroller that offloads media tasks (e.g., bitrate control/BRC in HEVC/H.264 encoding)
+**Context:** Firmware loaded via `i915.enable_guc=2` for hardware media acceleration
 
 ### HWP (Hardware P-States)
 
@@ -473,7 +499,7 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 ### NVMe
 
 **Definition:** Non-Volatile Memory Express - high-speed SSD interface
-**Context:** `nvme_load=YES` ensures NVMe driver loads early
+**Context:** `nvme_load=YES` is an archiso/installer boot parameter that the kernel ignores, so it is not used in this repo's GRUB config; the `nvme` driver loads automatically
 
 ---
 
@@ -498,6 +524,12 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 
 **Definition:** CPU feature for memory cache management
 **Context:** `nvidia.NVreg_UsePageAttributeTable=1` improves NVIDIA memory performance
+
+### paccache
+
+**Definition:** Script (from `pacman-contrib`) that cleans the pacman package cache
+**Usage:** `sudo paccache -r` keeps the 3 most recent versions; `paccache.timer` automates it weekly
+**Learn More:** [Package Cleanup](../system-optimization/PACKAGE_CLEANUP.md)
 
 ### pacman
 
@@ -731,6 +763,12 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 **Context:** Creates device nodes, handles hardware events
 **Usage:** Rules in `/etc/udev/rules.d/` configure device behavior
 
+### uaccess
+
+**Definition:** udev tag that grants the active local (seat) user access to a device via an ACL applied by systemd-logind
+**Context:** Must be set in a rule ordered before `73-seat-late.rules` (e.g., `70-via.rules`); verify with `getfacl /dev/hidrawN`
+**Learn More:** [VIA WebHID](../keyboards/via-webhid.md)
+
 ### UDP (User Datagram Protocol)
 
 **Definition:** Connectionless transport protocol (low overhead, no built-in reliability)
@@ -837,11 +875,16 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 
 ## Z
 
+### ZRAM
+
+**Definition:** Compressed block device in RAM used as swap
+**Context:** CachyOS enables zram swap by default (`zram-generator`); check with `zramctl` or `swapon --show`
+
 ### zswap
 
 **Definition:** Compressed cache for swap pages in RAM
 **Context:** Disabled in configurations (`zswap.enabled=0`)
-**Reason:** Not needed with adequate RAM
+**Reason:** CachyOS uses zram for swap; running zswap in front of zram would compress pages twice
 
 ---
 
@@ -866,7 +909,7 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 | GuC     | Graphics Micro Controller                  | Graphics      |
 | HDMI    | High-Definition Multimedia Interface       | Display       |
 | HID     | Human Interface Device                     | Input Devices |
-| HuC     | HDCP Micro Controller                      | Graphics      |
+| HuC     | HEVC/H.265 Micro Controller                | Graphics      |
 | HWP     | Hardware P-States                          | CPU           |
 | iGPU    | Integrated GPU                             | Graphics      |
 | IPP     | Internet Printing Protocol                 | Printing      |
@@ -892,7 +935,7 @@ A comprehensive glossary of technical terms used throughout the ArchStarterPack 
 
 - [Arch Wiki](https://wiki.archlinux.org/) - Comprehensive Linux documentation
 - [Kernel Documentation](https://www.kernel.org/doc/html/latest/) - Official Linux kernel docs
-- [Intel Graphics Documentation](https://01.org/linuxgraphics) - Intel GPU information
+- [Intel Graphics Documentation](https://docs.kernel.org/gpu/i915.html) - Intel GPU information
 - [NVIDIA Documentation](https://download.nvidia.com/XFree86/Linux-x86_64/latest/README/) - NVIDIA driver docs
 
 ---
@@ -910,5 +953,5 @@ Open an issue or submit a pull request to add or improve definitions!
 **Definition:** Brief explanation
 **Context:** How it's used in ArchStarterPack
 **Related:** Other relevant terms
-**Learn More:** [Link if applicable](URL)
+**Learn More:** [Link if applicable](../path/to/doc.md)
 ```

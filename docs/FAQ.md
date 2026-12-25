@@ -16,9 +16,18 @@
 
 **A:** No! Each module is independent. You can use:
 
-- Only CachyOS configuration for system optimization
-- Only LogiOps for mouse configuration
-- Only Node.js setup for development
+- `cachy_os_config` - CachyOS/ASUS X507UF hardware configuration (GRUB, NVIDIA, power)
+- `logiops` - Logitech mouse configuration
+- `node_started` - Node.js/NVM setup for Fish
+- `brother_dcp-t820dw` - Brother printer/scanner setup
+- `shell-commands` - Shell command learning course
+- `linux-packages` - Package management (pacman, AUR, Flatpak, AppImage)
+- `system-optimization` - System cleanup and optimization
+- `pi-hole` - Network-wide DNS ad blocking
+- `networking` - Networking fundamentals
+- `android` - Android debloating via ADB
+- `vm` - Virtual machines with QEMU/KVM and libvirt
+- `keyboards` - Keyboard configuration (VIA/WebHID)
 - Any combination you need
 
 ---
@@ -60,7 +69,7 @@ However, system configuration always carries some risk. We recommend:
 
 ```bash
 # Backup critical configs
-sudo cp /etc/default/grub /etc/default/grub.backup
+sudo cp /etc/default/grub /etc/default/grub.backup.$(date +%Y%m%d)
 sudo cp -r /etc/modprobe.d /etc/modprobe.d.backup
 sudo cp /etc/mkinitcpio.conf /etc/mkinitcpio.conf.backup
 ```
@@ -224,11 +233,13 @@ nvm alias default 18
 
 ### Q: Can I use this with other shells (bash, zsh)?
 
-**A:** This module is specifically for Fish shell. For bash/zsh, use standard NVM installation:
+**A:** This module is specifically for Fish shell. For bash/zsh on Arch, install NVM from the official repos (the same package this module uses) and source it:
 
 ```bash
-# Standard NVM works directly with bash/zsh
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+sudo pacman -S nvm
+
+# Add to ~/.bashrc or ~/.zshrc
+source /usr/share/nvm/init-nvm.sh
 ```
 
 ---
@@ -274,10 +285,10 @@ They work together: TLP optimizes power, thermald keeps temperatures safe.
 
 **A:**
 
-- **Intel P-State:** Modern Intel driver (6th gen+), hardware-managed frequencies, better efficiency
-- **CPUFreq:** Legacy driver, software-managed frequencies, works on older CPUs
+- **Intel P-State (`intel_pstate`):** Modern Intel driver (Sandy Bridge / 2nd gen and newer). On 6th gen (Skylake) and newer it can use HWP (hardware P-states), where the CPU itself manages frequencies for better efficiency
+- **CPUFreq (`acpi-cpufreq`):** Generic ACPI driver, software-managed frequencies, works on older CPUs
 
-Use P-State on modern Intel CPUs (Skylake and newer).
+`intel_pstate` is the default on supported Intel CPUs; HWP requires Skylake or newer.
 
 ---
 
@@ -317,7 +328,8 @@ When in doubt, ask in the Issues section.
 3. Press `Ctrl+X` to boot
 4. Once booted, restore from backup:
    ```bash
-   sudo cp /etc/default/grub.backup /etc/default/grub
+   ls /etc/default/grub.backup.*
+   sudo cp /etc/default/grub.backup.20251201 /etc/default/grub   # use your dated file
    sudo grub-mkconfig -o /boot/grub/grub.cfg
    ```
 
@@ -351,7 +363,8 @@ See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for more details.
 2. Follow the rollback instructions in the guide you used
 3. Restore from backups:
    ```bash
-   sudo cp /etc/default/grub.backup.* /etc/default/grub
+   ls /etc/default/grub.backup.*
+   sudo cp /etc/default/grub.backup.20251201 /etc/default/grub   # use your dated file
    sudo grub-mkconfig -o /boot/grub/grub.cfg
    sudo reboot
    ```
@@ -646,7 +659,8 @@ See: [`pi-hole/docs/hardcoded-dns.md`](../pi-hole/docs/hardcoded-dns.md).
 
 **A:** The Shell Commands module is a comprehensive learning guide covering Unix/Linux command-line tools. It includes:
 
-- 80+ hands-on practice exercises (beginner → expert)
+- Reading exercises across four levels (beginner → expert)
+- Interactive practice with 393 exercises in 36 command files
 - 40+ command tutorials with real-world examples
 - Piping patterns and command combinations
 - Salesforce CLI integration patterns
@@ -677,7 +691,7 @@ The Shell Commands module is an optional learning resource to enhance your Linux
 - ⚠️ Salesforce CLI examples require SF CLI installation (works on any OS)
 - ⚠️ Some Arch-specific examples use `pacman`, but concepts apply to any package manager
 
-Only the system configuration modules (CachyOS, LogiOps) are Arch-specific.
+Only the system configuration modules (e.g., `cachy_os_config`, `system-optimization`, `linux-packages`) are Arch-specific. LogiOps works on any Linux distribution.
 
 ---
 
@@ -738,12 +752,12 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines.
 
 ---
 
-### Q: Do I need to complete all 80 exercises?
+### Q: Do I need to complete all the exercises?
 
 **A:** No! The exercises are optional practice:
 
 - **Selective approach:** Pick exercises relevant to your work
-- **Complete approach:** Do all 80 to master the material
+- **Complete approach:** Work through all four reading levels and the interactive practice to master the material
 - **Reference approach:** Use exercises as examples when needed
 
 However, completing exercises significantly improves retention and practical skills.
@@ -757,7 +771,7 @@ However, completing exercises significantly improves retention and practical ski
 1. Clear problem descriptions
 2. Expected output examples
 3. Hints for complex problems
-4. Solutions (check the solutions file)
+4. Solutions (shown inline in the reading exercises, and in the interactive practice after failed attempts)
 
 If still stuck:
 

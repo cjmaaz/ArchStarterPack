@@ -315,9 +315,9 @@ server:
     aggressive-nsec: yes
     hide-identity: yes
     hide-version: yes
-
-    auto-trust-anchor-file: "/var/lib/unbound/root.key"
 ```
+
+**Note:** Do not add `auto-trust-anchor-file` to `pi-hole.conf`. Debian's `unbound` package already ships it in `/etc/unbound/unbound.conf.d/root-auto-trust-anchor-file.conf`, and declaring it twice can stop Unbound from starting. DNSSEC validation is enabled by that existing file.
 
 **Configuration options explained:**
 
@@ -432,10 +432,11 @@ server:
 - **`yes`:** Enabled
 - **Why:** Security feature, doesn't reveal version information
 
-**`auto-trust-anchor-file: "/var/lib/unbound/root.key"`:**
+**`auto-trust-anchor-file: "/var/lib/unbound/root.key"` (already set by Debian, not in `pi-hole.conf`):**
 
 - **What:** DNSSEC root trust anchor file
 - **`/var/lib/unbound/root.key`:** Path to root key file
+- **Where:** `/etc/unbound/unbound.conf.d/root-auto-trust-anchor-file.conf` (shipped by the package)
 - **Why:** Enables DNSSEC validation, ensures DNS security
 
 **How to create file:**
@@ -489,6 +490,23 @@ $ ls -l /etc/unbound/unbound.conf.d/pi-hole.conf
 ```
 
 **File created:** Configuration file ready ✅
+
+### Disable unbound-resolvconf (Debian)
+
+**What this does:** Stops Unbound from registering itself as the system resolver via `resolvconf`, which can conflict with Pi-hole (per Pi-hole's Unbound docs).
+
+```bash
+# Disable the resolvconf integration service
+sudo systemctl disable --now unbound-resolvconf.service
+
+# If present, comment out the resolvconf line Unbound added
+sudo sed -Ei 's/^unbound_conf=/#unbound_conf=/' /etc/resolvconf.conf
+
+# If present, remove the generated forwarders file
+sudo rm -f /etc/unbound/unbound.conf.d/resolvconf_resolvers.conf
+```
+
+These steps are only needed if the files/service exist on your system; skip any that don't.
 
 ### Start and Enable Unbound
 

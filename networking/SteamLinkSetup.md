@@ -1,6 +1,10 @@
 # 🌐 Networking, Firewalls & Steam Link on CachyOS
 
-> Part of the **CachyOS Starter Pack** — a practical guide to understanding Linux networking fundamentals, firewalls, and configuring Steam Remote Play.
+> Part of the **ArchStarterPack** — a practical guide to understanding Linux networking fundamentals, firewalls, and configuring Steam Remote Play.
+
+**Related:** [Networking module](./README.md) · [GPU & Gaming Cheatsheet](../cachy_os_config/GPU_GAMING_CHEATSHEET.md) · [`ufw` command guide](../shell-commands/02-commands/ufw.md)
+
+> Sections 1–4 are a quick primer. For deeper coverage see [IP addressing](./docs/ip-addressing.md), [DHCP](./docs/dhcp.md), [DNS](./docs/dns.md), [TCP/UDP/Ports](./docs/tcp-udp-ports.md), and [NAT and Firewalls](./docs/nat-firewalls.md).
 
 ---
 
@@ -63,10 +67,15 @@ Devices on your home network use **private IPs**. Your router has one private IP
 ip a
 ```
 
-Look for your network interface (`wlan0` for Wi-Fi, `eth0` for ethernet):
+Look for your network interface. Arch uses predictable interface names, so instead of `wlan0`/`eth0` you'll see names like `wlp2s0` (Wi-Fi) or `enp3s0` (ethernet). List yours with:
+```bash
+ip link
 ```
-3: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP>
-    inet 192.168.0.240/24 brd 192.168.0.255 scope global dynamic wlan0
+
+Example output of `ip a` (`<wifi-iface>` is your Wi-Fi interface, e.g. `wlp2s0`):
+```
+3: <wifi-iface>: <BROADCAST,MULTICAST,UP,LOWER_UP>
+    inet 192.168.0.240/24 brd 192.168.0.255 scope global dynamic <wifi-iface>
 ```
 Here `192.168.0.240` is your PC's local IP. The `/24` is the subnet mask (explained next).
 
@@ -96,8 +105,8 @@ ip route
 
 Output:
 ```
-default via 192.168.0.1 dev wlan0 proto dhcp src 192.168.0.240 metric 600
-192.168.0.0/24 dev wlan0 proto kernel scope link src 192.168.0.240 metric 600
+default via 192.168.0.1 dev <wifi-iface> proto dhcp src 192.168.0.240 metric 600
+192.168.0.0/24 dev <wifi-iface> proto kernel scope link src 192.168.0.240 metric 600
 ```
 The line `192.168.0.0/24` tells you your subnet. Every device in `192.168.0.x` is on your local network.
 
@@ -200,7 +209,7 @@ iPad (192.168.0.10)  →  Wi-Fi Router  →  PC (192.168.0.240)
 1. **Steam Link app** on iPad knows your PC's local IP (discovered via Steam's network scan or manually entered).
 2. iPad sends a connection request packet: `src: 192.168.0.10:54321 → dst: 192.168.0.240:27036`.
 3. The **Wi-Fi router** sees both devices are on the same subnet (`192.168.0.0/24`), so it delivers directly — no internet involved.
-4. The packet arrives at your **PC's network interface** (`wlan0`).
+4. The packet arrives at your **PC's network interface** (e.g. `wlp2s0`).
 5. The **kernel** checks: "Should I accept traffic on port 27036?" — This is where the **firewall** decides.
 6. If allowed → Steam receives the connection → streaming begins.
 7. If blocked → packet is dropped silently → iPad sees "connection failed".
@@ -239,7 +248,7 @@ Incoming packet arrives at PC
 | Source IP | Only allow traffic from `192.168.0.0/24` |
 | Destination port | Only allow port 443 |
 | Protocol | Only allow TCP, block UDP |
-| Interface | Only allow on `wlan0`, block on `eth0` |
+| Interface | Only allow on `<wifi-iface>`, block on `<eth-iface>` |
 | Direction | Incoming (INPUT), outgoing (OUTPUT), forwarded (FORWARD) |
 
 ### The Linux Firewall Stack
@@ -337,10 +346,10 @@ sudo ufw delete 3            # deletes rule #3
 sudo ufw logging on     # enable logging
 sudo ufw logging off    # disable logging
 
-# View firewall logs
-sudo journalctl -f | grep UFW
-# or
-sudo tail -f /var/log/ufw.log
+# View firewall logs (Arch has no rsyslog, so there is no /var/log/ufw.log)
+sudo journalctl -k | grep UFW
+# or follow live
+sudo journalctl -kf | grep UFW
 ```
 
 ---
@@ -471,8 +480,8 @@ ip route
 
 Example output:
 ```
-default via 192.168.0.1 dev wlan0 proto dhcp src 192.168.0.240 metric 600
-192.168.0.0/24 dev wlan0 proto kernel scope link src 192.168.0.240 metric 600
+default via 192.168.0.1 dev <wifi-iface> proto dhcp src 192.168.0.240 metric 600
+192.168.0.0/24 dev <wifi-iface> proto kernel scope link src 192.168.0.240 metric 600
 ```
 
 Your subnet is `192.168.0.0/24` — this means your iPad (also on the same Wi-Fi) will have an IP like `192.168.0.x`, which is within this range.
@@ -534,7 +543,7 @@ On your iPad: Settings → Wi-Fi → tap your network → note the IP address. I
 
 **Check your PC's IP hasn't changed:**
 ```bash
-ip a | grep wlan0
+ip a show <wifi-iface>   # find the name with: ip link
 ```
 
 If your PC's IP keeps changing (DHCP reassigning), consider setting a **DHCP reservation** in your router's admin panel — this locks your PC's MAC address to a fixed IP permanently.
@@ -564,4 +573,4 @@ The **subnet-restricted** approach is the sweet spot — secure enough for home 
 
 ---
 
-*Part of the [CachyOS Starter Pack](../README.md) — contributions welcome.*
+*Part of the [ArchStarterPack](../README.md) — contributions welcome.*

@@ -12,11 +12,12 @@ This guide covers common issues encountered when using ArchStarterPack configura
 - [Display Issues](#display-issues)
 - [Power Management Issues](#power-management-issues)
 - [NVIDIA/Graphics Issues](#nvidiagraphics-issues)
-- [LogiOps/Mouse Issues](#logiops mouse-issues)
+- [LogiOps/Mouse Issues](#logiopsmouse-issues)
 - [Node.js/NVM Issues](#nodejsnvm-issues)
 - [General System Issues](#general-system-issues)
 - [Pi-hole/DNS Issues](#pi-holedns-issues)
 - [Recovery Procedures](#recovery-procedures)
+- [Brother Printer/Scanner Issues](#brother-printerscanner-issues)
 
 ---
 
@@ -38,14 +39,17 @@ This guide covers common issues encountered when using ArchStarterPack configura
 
 1. At GRUB menu, press `e` to edit
 2. Find line starting with `linux` or `linuxefi`
-3. Remove recently added parameters (especially `video=`, `nvidia_drm.modeset`, `i915.disable_display`)
+3. Remove recently added parameters (especially `video=`, `i915.disable_display`). Keep `nvidia_drm.modeset=1` if you use a Wayland session (KDE Plasma 6 needs it).
 4. Press `Ctrl+X` to boot
 
 **Permanent Fix:**
 
 ```bash
-# Restore GRUB backup
-sudo cp /etc/default/grub.backup.* /etc/default/grub
+# List available GRUB backups (created as grub.backup.YYYYMMDD)
+ls /etc/default/grub.backup.*
+
+# Restore the specific dated backup you want
+sudo cp /etc/default/grub.backup.20251201 /etc/default/grub
 
 # Regenerate GRUB config
 sudo grub-mkconfig -o /boot/grub/grub.cfg
@@ -95,8 +99,14 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```bash
 # Boot from live USB
 
-# Mount root filesystem
-sudo mount /dev/sdXY /mnt
+# Identify root (btrfs) and EFI (vfat) partitions
+lsblk -f
+
+# Mount root filesystem (BTRFS: mount the @ subvolume, not the top level)
+sudo mount -o subvol=@ /dev/nvme0n1pX /mnt   # or /dev/sdXY on SATA
+
+# Mount the EFI system partition (check /mnt/etc/fstab for the mount point: /boot or /boot/efi)
+sudo mount /dev/nvme0n1pY /mnt/boot/efi
 
 # Arch-chroot into system
 sudo arch-chroot /mnt
@@ -129,20 +139,16 @@ reboot
 - Missing NVIDIA modules in initramfs
 - Display manager issues
 
-**Solution 1 - Remove KMS:**
+**Solution 1 - Check KMS (do not remove it on Wayland):**
+
+`nvidia_drm.modeset=1` is required for Wayland sessions (KDE Plasma 6 Wayland) and is enabled by default since driver 560. Removing it breaks Wayland, so don't use that as a troubleshooting step on Wayland.
 
 ```bash
-# Edit GRUB
-sudo nano /etc/default/grub
-
-# Remove nvidia_drm.modeset=1 from GRUB_CMDLINE_LINUX_DEFAULT
-
-# Regenerate
-sudo grub-mkconfig -o /boot/grub/grub.cfg
-
-# Reboot
-sudo reboot
+# Verify KMS is active (should print Y)
+sudo cat /sys/module/nvidia_drm/parameters/modeset
 ```
+
+Only when debugging an X11-only session may you temporarily remove `nvidia_drm.modeset=1` (or set `nvidia_drm.modeset=0`) from `GRUB_CMDLINE_LINUX_DEFAULT` and run `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
 
 **Solution 2 - Rebuild initramfs:**
 
@@ -188,9 +194,11 @@ sudo reboot
 
 ---
 
-### Screen Tearing
+### Screen Tearing (X11 only)
 
 **Symptoms:** Horizontal lines/tearing during video or scrolling
+
+> **Note:** The fixes below apply to X11 sessions only. On KDE Plasma Wayland, KWin handles vsync itself; picom and Xorg config files have no effect there.
 
 **Solution for Intel:**
 
@@ -265,8 +273,8 @@ sudo systemctl enable --now power-profiles-daemon
 ```bash
 sudo nano /etc/tlp.d/01-custom.conf
 
-# Modify:
-START_CHARGE_THRESH_BAT0=75  # Start charging at 75%
+# Modify (ASUS/asus_wmi supports only the stop threshold;
+# START_CHARGE_THRESH_BAT0 is ignored):
 STOP_CHARGE_THRESH_BAT0=90   # Stop charging at 90%
 
 # Set to 100 to disable
@@ -360,11 +368,12 @@ dmesg | grep -i nvidia
 **Solution:**
 
 ```bash
-# Reinstall NVIDIA driver
-sudo pacman -S nvidia-dkms nvidia-utils
+# Reinstall NVIDIA driver (MX130 is Maxwell: needs the legacy 580xx branch;
+# NVIDIA 590+ dropped Maxwell/Pascal, and nvidia-open does not support it)
+sudo pacman -S nvidia-580xx-dkms nvidia-580xx-utils lib32-nvidia-580xx-utils
 
-# Install kernel headers
-sudo pacman -S linux-headers
+# Install headers for every installed CachyOS kernel
+sudo pacman -S linux-cachyos-bore-headers linux-cachyos-lts-headers
 
 # Rebuild initramfs
 sudo mkinitcpio -P
@@ -389,16 +398,15 @@ glxinfo | grep "OpenGL vendor"
 **Solution:**
 
 ```bash
-# Enable NVIDIA performance mode
-sudo nvidia-smi -pm 1
+# Run app with NVIDIA (Optimus PRIME render offload)
+prime-run your-application
 
-# Run app with NVIDIA (Optimus)
-__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia your-application
-
-# Set NVIDIA as default (not recommended for battery)
-sudo nano /etc/environment
-# Add: __GLX_VENDOR_LIBRARY_NAME=nvidia
+# Optional: persistence mode (keeps driver state loaded; survives reboot via the service)
+# Note: this keeps the dGPU awake and costs battery
+sudo systemctl enable --now nvidia-persistenced
 ```
+
+Don't set `__GLX_VENDOR_LIBRARY_NAME=nvidia` in `/etc/environment`: it forces every app onto NVIDIA and breaks Optimus. Use `prime-run` per app instead. See [GPU & Gaming Cheatsheet](../cachy_os_config/GPU_GAMING_CHEATSHEET.md).
 
 ---
 
@@ -568,10 +576,12 @@ cat ~/.config/fish/functions/nvm.fish
 
 ```bash
 # Our wrapper syncs environment - should work
-# If not, reload shell after switch
+# If not, re-sync PATH in the current shell (exec fish would revert to the default version)
 nvm use 16
-exec fish
+nvm-load
 node -v
+
+# See ../node_started/nvm-fish-readme.md
 
 # Verify PATH
 echo $PATH | tr ':' '\n' | grep nvm
@@ -685,8 +695,9 @@ This is expected when DNS is centralized (good sign that Pi-hole is authoritativ
 ### Full System Restore from Backups
 
 ```bash
-# Restore all backed-up configs
-sudo cp /etc/default/grub.backup.* /etc/default/grub
+# Restore all backed-up configs (use the explicit dated GRUB backup)
+ls /etc/default/grub.backup.*
+sudo cp /etc/default/grub.backup.20251201 /etc/default/grub
 sudo rm -rf /etc/modprobe.d
 sudo cp -r /etc/modprobe.d.backup.* /etc/modprobe.d
 sudo cp /etc/mkinitcpio.conf.backup.* /etc/mkinitcpio.conf
@@ -715,14 +726,14 @@ sudo reboot
 2. **Mount your system:**
 
    ```bash
-   # Find your root partition
-   lsblk
+   # Find your root (btrfs) and EFI (vfat) partitions
+   lsblk -f
 
-   # Mount it
-   sudo mount /dev/sdXY /mnt
+   # Mount the BTRFS @ subvolume (nvme0n1pX on NVMe, sdXY on SATA)
+   sudo mount -o subvol=@ /dev/nvme0n1pX /mnt
 
-   # Mount EFI (if UEFI)
-   sudo mount /dev/sdXZ /mnt/boot/efi
+   # Mount EFI (if UEFI; check /mnt/etc/fstab for /boot vs /boot/efi)
+   sudo mount /dev/nvme0n1pY /mnt/boot/efi
    ```
 
 3. **Chroot into system:**

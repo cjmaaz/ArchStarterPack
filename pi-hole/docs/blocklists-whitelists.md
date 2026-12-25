@@ -321,9 +321,11 @@ https://raw.githubusercontent.com/ShadowWhisperer/BlockLists/RAW/ads.txt
 
 **For advanced users:**
 
+There is no `pihole` CLI flag for adding adlists (`pihole -a -t` is the v5 Teleporter backup command, and `pihole -a` was removed entirely in v6). Insert the list directly into the Gravity database instead:
+
 ```bash
 # Add blocklist URL
-pihole -a -t <blocklist-url>
+sudo sqlite3 /etc/pihole/gravity.db "INSERT INTO adlist (address, enabled, comment) VALUES ('<blocklist-url>', 1, 'comment');"
 
 # Update Gravity (download and apply lists)
 pihole -g
@@ -331,13 +333,13 @@ pihole -g
 
 **What this does:**
 
-- **`pihole -a -t`:** Adds blocklist URL to Pi-hole configuration
+- **`sqlite3 ... INSERT INTO adlist`:** Adds the blocklist URL to Pi-hole's adlist table (same as adding it in the web UI)
 - **`pihole -g`:** Updates Gravity (downloads and applies blocklists)
 
 **Example:**
 
 ```bash
-pihole -a -t https://adaway.org/hosts.txt
+sudo sqlite3 /etc/pihole/gravity.db "INSERT INTO adlist (address, enabled, comment) VALUES ('https://adaway.org/hosts.txt', 1, 'Firebog - AdAway');"
 pihole -g
 ```
 
@@ -439,10 +441,10 @@ sudo python3 whitelist/scripts/uninstall.py
 **Using Pi-hole command line:**
 
 ```bash
-# Add single domain
+# Add single domain (v6: pihole allow domain.com)
 pihole -w domain.com
 
-# Add multiple domains
+# Add multiple domains (v6: pihole allow domain1.com domain2.com domain3.com)
 pihole -w domain1.com domain2.com domain3.com
 ```
 
@@ -458,7 +460,7 @@ pihole -w domain1.com domain2.com domain3.com
 **Fixing EA Desktop download button:**
 
 ```bash
-pihole -w split.io
+pihole -w split.io   # v6: pihole allow split.io
 ```
 
 **Result:** EA Desktop download button now works ✅
@@ -535,6 +537,8 @@ pihole -w split.io
 - **Real-world scenarios:** Based on actual user experiences
 - **Common issues:** Addresses frequently encountered problems
 - **Quick reference:** Easy to find and apply solutions
+
+**Note:** The commands below use the Pi-hole v5 syntax `pihole -w <domain>`. On Pi-hole v6, use `pihole allow <domain>` instead (and `pihole deny <domain>` in place of `pihole -b`).
 
 ### Google Services
 
@@ -795,10 +799,10 @@ pihole -w split.io
 **Using Command Line:**
 
 ```bash
-# Add single domain
+# Add single domain (v6: pihole allow s.youtube.com)
 pihole -w s.youtube.com
 
-# Add multiple domains
+# Add multiple domains (v6: pihole allow domain1.com domain2.com domain3.com)
 pihole -w domain1.com domain2.com domain3.com
 
 # Add regex whitelist
@@ -807,7 +811,7 @@ pihole --white-regex "(^|\\.)reddit\\.com$"
 
 **What these commands do:**
 
-- **`pihole -w`:** Adds exact domain to whitelist
+- **`pihole -w`:** Adds exact domain to whitelist (v6: `pihole allow`; the blacklist counterpart `pihole -b` is `pihole deny`)
 - **`pihole --white-regex`:** Adds regex pattern to whitelist (allows domains matching pattern)
 
 ### Maintenance
@@ -821,7 +825,9 @@ pihole --white-regex "(^|\\.)reddit\\.com$"
 
 **Automated updates:**
 
-**Set up cron job:**
+**Note:** Pi-hole already updates Gravity automatically once a week via its built-in cron job in `/etc/cron.d/pihole`. Only add your own cron job if you want more frequent updates; otherwise it just duplicates the built-in one.
+
+**Set up cron job (optional, for daily updates):**
 
 ```bash
 # Edit crontab
@@ -960,7 +966,7 @@ top
 
 **Maintenance:**
 
-1. **Automated updates:** Set up cron job for daily updates
+1. **Automated updates:** Built-in weekly Gravity update (`/etc/cron.d/pihole`); add a cron job only if you want daily updates
 2. **Monitor:** Check for false positives regularly
 3. **Review:** Periodically review and optimize lists
 
