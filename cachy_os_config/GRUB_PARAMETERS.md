@@ -50,13 +50,13 @@ This guide explains each kernel parameter used in the ArchStarterPack GRUB confi
 - **Faster response:** Hardware responds faster than software
 - **Better performance:** Optimized frequency scaling for Intel CPUs
 
-**Use Case:** Intel 6th gen and newer processors
+**Use Case:** Intel CPUs, especially 6th gen (Skylake) and newer with HWP
 
 **Compatibility:**
 
-- **Intel 6th gen (Skylake) and newer:** Full support, recommended
-- **Intel 4th-5th gen:** Supported but may have limitations
-- **Older Intel CPUs:** May not support, use ACPI CPUFreq instead
+- **Intel 6th gen (Skylake) and newer:** Full support including HWP (hardware P-states)
+- **Intel 2nd–5th gen (Sandy Bridge–Broadwell):** Supported without HWP
+- **Older Intel CPUs:** Use ACPI CPUFreq instead
 - **AMD CPUs:** Not applicable (AMD uses different driver)
 
 **Details:**
@@ -66,18 +66,24 @@ This guide explains each kernel parameter used in the ArchStarterPack GRUB confi
 - Supports hardware-managed P-states (HWP) for better efficiency
 - Essential for modern Intel CPUs (Skylake and newer)
 
+**Available governors in active mode:** only `performance` and `powersave`. `powersave` still scales frequency dynamically; the energy/performance preference (EPP — set by TLP's `CPU_ENERGY_PERF_POLICY_*` or power-profiles-daemon) decides how aggressively. `schedutil`, `ondemand` and `conservative` exist only in passive mode or with `acpi-cpufreq`.
+
+```bash
+cpupower frequency-info -g          # list available governors
+cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference
+```
+
 **Alternatives:**
 
-- **`intel_pstate=passive`:** Uses ACPI CPUFreq governors (older behavior, less efficient)
-- **Omitting parameter:** Kernel auto-detects best mode (may not choose optimal)
+- **`intel_pstate=passive`:** Runs as `intel_cpufreq` and exposes the generic governors (`schedutil` etc.)
+- **Omitting parameter:** On HWP-capable CPUs like the i5-8250U the kernel already picks active mode, so the parameter mainly documents intent and guards against distro defaults changing
 
 **Real-world example:**
 
-**Without `intel_pstate=active`:**
+**With `intel_pstate=passive` or `acpi-cpufreq`:**
 
-- CPU uses generic ACPI CPUFreq driver
-- Less efficient frequency scaling
-- Slower response to load changes
+- The kernel's software governor picks frequencies
+- Slower response to load changes than HWP
 - Example: CPU takes longer to boost frequency under load
 
 **With `intel_pstate=active`:**
@@ -196,10 +202,10 @@ cpupower frequency-info
 
 **Details:**
 
-- Mode 3 = "Fine-Grained Power Management"
-- Allows GPU to enter low-power states automatically
+- Mode 3 = "Fine-Grained Power Management" (RTD3: GPU fully powered off when idle)
+- Requires a **Turing (GTX 16xx / RTX 20xx) or newer** GPU and a supporting laptop firmware
+- **No effect on the MX130 (Maxwell)** used in this repo — kept in the [`grub`](grub) file only because it is harmless
 - Works with NVIDIA driver 450+ and kernel 5.5+
-- Critical for battery life on laptops with NVIDIA GPUs
 
 **Power Modes:**
 
@@ -231,94 +237,42 @@ cpupower frequency-info
 
 ## Graphics Parameters
 
-### `i915.enable_guc=3` Explained
+### `i915.enable_guc=2` Explained
 
-**Purpose:** Enables Intel GuC (Graphics Micro Controller) and HuC (HDCP Micro Controller) firmware loading
+**Purpose:** Loads the Intel HuC (HEVC/H.265 micro-controller) firmware
+**Effect:** Lets the media engine use HuC for bitrate control when **encoding** H.264/HEVC through VA-API (screen recording, OBS, video export)
+**Use Case:** Intel Gen9+ graphics (Skylake, Kaby Lake, Coffee Lake) that want hardware encoding
 
-**What it does:** Loads Intel GPU microcode firmware for power management and media acceleration
+**How the value works (bitmask):**
 
-**Why it exists:**
+- **`0`:** Disabled
+- **`1`:** GuC submission — the GuC micro-controller schedules GPU work. Only supported on Gen12+ (Tiger Lake / Alder Lake and newer); the kernel refuses it on Gen9
+- **`2`:** HuC firmware loading (GuC is loaded only to authenticate HuC) ← meaningful value for Kaby Lake
+- **`3`:** Both — on Gen9 the submission bit is rejected, so this behaves like `2` plus a warning in `dmesg`
 
-- **Problem:** GPU power management and media DRM handled in software (inefficient)
-- **Solution:** Offload to dedicated microcontroller (GuC/HuC) in GPU
-- **Benefit:** Better power efficiency, hardware-accelerated media
+**What it does not do:**
 
-**How it works:**
-
-- **GuC:** Graphics Micro Controller (handles GPU power management, scheduling)
-- **HuC:** HDCP Micro Controller (handles media DRM, content protection)
-- **Firmware loading:** Kernel loads microcode into GPU microcontroller
-- **Value 3:** Enable both GuC (bit 1) and HuC (bit 2)
-
-**Effect:** Offloads GPU tasks to dedicated microcontroller, improves efficiency
-
-**Performance impact:**
-
-- **Power efficiency:** GuC manages GPU power states more efficiently
-- **Media acceleration:** HuC enables hardware-accelerated video decoding
-- **Lower CPU usage:** GPU handles tasks instead of CPU
-- **Better battery life:** More efficient GPU power management
-
-**Use Case:** Intel Gen 9+ graphics (Skylake and newer)
+- It does not enable hardware video **decoding** — VA-API decode works without it. Decoding needs `intel-media-driver` (see [GPU & Gaming Cheat Sheet](GPU_GAMING_CHEATSHEET.md#4-intel-igpu-hardware-video-acceleration-youtube--brave))
+- It does not change GPU power management on Gen9
 
 **Compatibility:**
 
-- **Intel Gen 9+ (Skylake and newer):** Full support, recommended
-- **Intel Gen 8 (Broadwell):** May have limited support
-- **Older Intel GPUs:** Not supported
+- **Gen9 / Gen9.5 (Skylake–Comet Lake, incl. UHD 620):** use `2`
+- **Gen11:** `2`; **Gen12+:** GuC/HuC are enabled by default, no parameter needed
 - **NVIDIA/AMD GPUs:** Not applicable
 
-**Details:**
-
-- GuC = Graphics Micro Controller (handles GPU power management)
-- HuC = HDCP Micro Controller (handles media DRM)
-- Value 3 = Enable both GuC and HuC
-- Improves power efficiency and enables hardware media acceleration
-
-**Bit Values Explained:**
-
-- **`0`:** Disabled (no microcode loading)
-- **`1`:** Enable GuC submission (power management)
-- **`2`:** Enable HuC loading (media DRM)
-- **`3`:** Enable both (1 + 2) ← Recommended
-
-**Trade-offs:**
-
-- **Pro:** Better power efficiency, hardware-accelerated media, lower CPU usage
-- **Con:** Requires GuC/HuC firmware (usually included), may cause issues on older kernels
-
-**Real-world example:**
-
-**Without `i915.enable_guc=3`:**
-
-- GPU power management handled in software (CPU)
-- Media decoding in software (CPU-intensive)
-- Higher CPU usage, worse battery life
-- Example: Video playback uses more CPU, drains battery faster
-
-**With `i915.enable_guc=3`:**
-
-- GPU power management handled by GuC (hardware)
-- Media decoding accelerated by HuC (hardware)
-- Lower CPU usage, better battery life
-- Example: Video playback uses less CPU, better battery life
-
-**Troubleshooting:**
-
-**Problem:** GPU errors after enabling GuC/HuC
-
-**Check:**
+**Verify:**
 
 ```bash
+sudo cat /sys/kernel/debug/dri/0/gt/uc/huc_info    # "status: RUNNING" (path may be dri/1 on hybrid laptops)
 dmesg | grep -iE "guc|huc"
-# Look for firmware loading errors
 ```
 
-**Solution:** Ensure firmware packages installed (`linux-firmware`), update kernel if needed
+**Solution if firmware fails to load:** make sure `linux-firmware` (or `linux-firmware-intel`) is installed and regenerate the initramfs (`sudo mkinitcpio -P`).
 
 **Learn More:**
 
-- [Arch Wiki: Intel graphics](https://wiki.archlinux.org/title/Intel_graphics#Enable_GuC_/_HuC_firmware_loading)
+- [Arch Wiki: Intel graphics — GuC/HuC](https://wiki.archlinux.org/title/Intel_graphics#Enable_GuC_/_HuC_firmware_loading)
 
 ---
 
@@ -377,34 +331,26 @@ dmesg | grep -iE "guc|huc"
 
 ### `nvme_load=YES`
 
-**Purpose:** Forces early NVMe driver loading
-**Effect:** Ensures NVMe SSDs are available early in boot
-**Use Case:** Systems with NVMe storage, especially with encryption
-
-**Details:**
-
-- Loads NVMe driver in initramfs stage
-- Prevents race conditions during boot
-- Necessary for some NVMe RAID or encryption setups
+**Not a kernel parameter.** It comes from the Arch/CachyOS installer ISO's boot entry, where the live-boot scripts read it. The installed system's kernel ignores it — NVMe support is loaded by the `autodetect`/`block` hooks in `mkinitcpio` regardless. It was removed from this repo's [`grub`](grub) file and is safe to delete from yours.
 
 ---
 
 ### `zswap.enabled=0`
 
-**Purpose:** Disables zswap (compressed swap cache in RAM)
-**Effect:** Uses disk-based swap only, simpler memory management
-**Use Case:** Systems with traditional swap partitions
+**Purpose:** Disables zswap (a compressed cache in front of a disk swap device)
+**Effect:** Swap goes straight to the configured swap device — on CachyOS that is **zram**
+**Use Case:** Systems using zram (CachyOS default)
 
 **Details:**
 
-- zswap = compressed cache for swap pages in RAM
-- Can improve performance on systems with slow storage
-- Disabled here because we're not using heavy swapping
-- Alternative: Enable zswap if you have limited RAM
+- zswap compresses pages *before* they hit a disk swap partition/file
+- zram is a compressed block device in RAM used *as* swap
+- Running both compresses pages twice for no benefit, so CachyOS ships `zswap.enabled=0`
+- Re-enable zswap only if you replace zram with a disk swap partition/file
 
 **Learn More:**
 
-- [Arch Wiki: Zswap](https://wiki.archlinux.org/title/Zswap)
+- [Arch Wiki: Zswap](https://wiki.archlinux.org/title/Zswap) · [Arch Wiki: Zram](https://wiki.archlinux.org/title/Zram)
 
 ---
 
@@ -477,14 +423,13 @@ dmesg | grep -iE "guc|huc"
 
 | Parameter                               | Purpose                 | Impact                | When to Use           |
 | --------------------------------------- | ----------------------- | --------------------- | --------------------- |
-| `intel_pstate=active`                   | Intel P-State driver    | Better CPU management | Intel 6th gen+ CPUs   |
+| `intel_pstate=active`                   | Intel P-State driver    | Better CPU management | Intel 2nd gen+ CPUs   |
 | `nowatchdog`                            | Disable watchdog        | Lower overhead        | Desktop systems       |
-| `i915.enable_guc=3`                     | Intel GPU microcode     | Better GPU efficiency | Intel Gen 9+ graphics |
-| `nvidia.NVreg_DynamicPowerManagement=3` | NVIDIA power mgmt       | Battery savings       | Optimus laptops       |
+| `i915.enable_guc=2`                     | Intel HuC firmware      | HW encode bitrate ctl | Intel Gen 9–11        |
+| `nvidia.NVreg_DynamicPowerManagement=3` | NVIDIA RTD3 power-off   | Battery savings       | Turing+ Optimus       |
 | `nvidia_drm.modeset=1`                  | NVIDIA KMS              | Wayland support       | NVIDIA GPUs           |
 | `video=eDP-1:d`                         | Disable internal screen | External only         | Docking station use   |
-| `nvme_load=YES`                         | Early NVMe loading      | Reliable NVMe boot    | NVMe SSDs             |
-| `zswap.enabled=0`                       | Disable zswap           | Simpler swap          | Adequate RAM          |
+| `zswap.enabled=0`                       | Disable zswap           | No double compression | Systems using zram    |
 | `quiet splash`                          | Quiet boot              | Clean UI              | Normal use            |
 | `loglevel=3`                            | Reduce logging          | Faster boot           | Normal use            |
 
@@ -495,7 +440,7 @@ dmesg | grep -iE "guc|huc"
 ### Performance-Focused (AC Power)
 
 ```
-GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active i915.enable_guc=3 nowatchdog quiet splash loglevel=3"
+GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active i915.enable_guc=2 nowatchdog quiet splash loglevel=3"
 ```
 
 **Use when:** Maximum performance on desktop/plugged laptop
@@ -505,7 +450,7 @@ GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active i915.enable_guc=3 nowatchdog qui
 ### Battery-Optimized (Laptop)
 
 ```
-GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active i915.enable_guc=3 nvidia.NVreg_DynamicPowerManagement=3 quiet splash"
+GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active i915.enable_guc=2 quiet splash"
 ```
 
 **Use when:** Balancing performance and battery life
@@ -525,7 +470,7 @@ GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active nvidia_drm.modeset=1 video=eDP-1
 ### Troubleshooting/Debug
 
 ```
-GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active i915.enable_guc=3 loglevel=7"
+GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active i915.enable_guc=2 loglevel=7"
 ```
 
 **Use when:** Debugging boot or hardware issues (verbose output)

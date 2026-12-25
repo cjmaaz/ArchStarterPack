@@ -1,5 +1,5 @@
 # GRUB boot loader configuration
-# Last Updated: November 2025
+# Last Updated: December 2026
 # Hardware: ASUS X507UF (Intel i5-8250U + Intel UHD 620 + NVIDIA MX130)
 # Purpose: Performance + External Monitor Setup
 # See GRUB_PARAMETERS.md for detailed parameter explanations
@@ -17,14 +17,13 @@ GRUB_DISTRIBUTOR='CachyOS'
 # Key parameters:
 #   - nowatchdog: Disable hardware watchdog (reduces overhead)
 #   - intel_pstate=active: Use Intel P-State driver for better CPU management
-#   - i915.enable_guc=3: Enable Intel GPU microcontroller (power efficiency)
-#   - nvidia.NVreg_DynamicPowerManagement=3: NVIDIA dynamic power management
-#   - nvme_load=YES: Early NVMe driver loading
-#   - zswap.enabled=0: Disable compressed swap cache
+#   - i915.enable_guc=2: Load Intel HuC firmware (GuC submission is unsupported on Kaby Lake)
+#   - nvidia.NVreg_DynamicPowerManagement=3: NVIDIA RTD3 power-off (Turing+ only; no effect on MX130)
+#   - zswap.enabled=0: Disable zswap (CachyOS uses zram; avoids double compression)
 #   - nvidia_drm.modeset=1: Enable NVIDIA kernel mode setting
 #   - nvidia.NVreg_UsePageAttributeTable=1: Improve NVIDIA memory performance
 #   - video=eDP-1:d: Disable internal laptop display (external monitor only)
-GRUB_CMDLINE_LINUX_DEFAULT='nowatchdog intel_pstate=active i915.enable_guc=3 nvidia.NVreg_DynamicPowerManagement=3 nvme_load=YES zswap.enabled=0 splash loglevel=3 nvidia_drm.modeset=1 nvidia.NVreg_UsePageAttributeTable=1 video=eDP-1:d'
+GRUB_CMDLINE_LINUX_DEFAULT='nowatchdog intel_pstate=active i915.enable_guc=2 nvidia.NVreg_DynamicPowerManagement=3 zswap.enabled=0 splash loglevel=3 nvidia_drm.modeset=1 nvidia.NVreg_UsePageAttributeTable=1 video=eDP-1:d'
 
 # Additional kernel parameters (usually empty for Arch)
 GRUB_CMDLINE_LINUX=""

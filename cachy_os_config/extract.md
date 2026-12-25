@@ -1247,7 +1247,7 @@ journalctl -b -p 3
 
 **Problem identified:** GPU display pipe failed, panel power sequence timeout
 
-**Solution:** Check GPU driver, try kernel parameters (`i915.enable_guc=3`), check hardware
+**Solution:** Check GPU driver, try kernel parameters (`i915.enable_guc=2` on Gen9–11 Intel graphics), check hardware
 
 ---
 

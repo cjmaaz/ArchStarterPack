@@ -115,8 +115,9 @@ sudo pacman -S --needed thermald tlp powertop ethtool lshw
 ```bash
 sudo systemctl enable --now thermald
 sudo systemctl enable --now tlp
-sudo systemctl enable --now cpupower.service
 ```
+
+Leave `cpupower.service` **disabled** when using TLP — TLP already sets the governor on every AC/battery change, and two tools writing the same setting means whichever runs last wins. The `cpupower` package is still useful for inspecting (`cpupower frequency-info`) and one-off changes.
 
 **What each service does:**
 
@@ -142,16 +143,6 @@ sudo systemctl enable --now cpupower.service
 - **Why needed:** Automatic power management, better battery life
 - **Real-world:** Like a smart thermostat - adjusts automatically based on conditions
 
-**`cpupower` (CPU Power Service):**
-
-- **What it does:** Applies CPU frequency governor settings
-- **How it works:**
-  1. Sets CPU frequency scaling governor
-  2. Configures CPU performance states
-  3. Manages CPU frequency limits
-- **Why needed:** Ensures CPU governor settings persist across reboots
-- **Real-world:** Like setting CPU performance mode - ensures it stays set
-
 **Why `enable --now`:**
 
 - **`enable`:** Start service on boot (persistent)
@@ -161,13 +152,13 @@ sudo systemctl enable --now cpupower.service
 **Verify services are running:**
 
 ```bash
-systemctl status thermald tlp cpupower
-# Should show: "Active: active (running)"
+systemctl status thermald tlp
+# Should show: "Active: active (running)" for thermald; tlp shows "active (exited)" (it applies settings and exits)
 ```
 
 **If service failed:**
 
-- Check logs: `journalctl -u thermald` (or tlp, cpupower)
+- Check logs: `journalctl -u thermald` (or tlp)
 - Verify packages installed: `pacman -Qs thermald tlp cpupower`
 - Check configuration: Verify config files exist and are correct
 
@@ -217,7 +208,7 @@ sudo cpupower frequency-set -g performance
 **Why TLP overrides:**
 
 - **TLP monitors power source:** Detects AC vs battery
-- **On battery:** TLP sets governor to `schedutil` (power-saving)
+- **On battery:** TLP sets governor to `powersave` with a power-saving energy policy (with `intel_pstate`, `powersave` still scales frequency dynamically)
 - **On AC:** TLP sets governor to `performance` (maximum performance)
 - **Automatic:** No manual switching needed
 
@@ -232,7 +223,7 @@ cpupower frequency-info | grep governor
 
 **Without setting governor:**
 
-- CPU uses default governor (may be `ondemand` or `schedutil`)
+- CPU uses the default `intel_pstate` governor (`powersave`, which still boosts under load)
 - CPU downclocks when idle (saves power but reduces performance)
 - Example: CPU runs at 800 MHz when idle, boosts to 3.4 GHz under load
 
@@ -246,84 +237,38 @@ cpupower frequency-info | grep governor
 
 # 4. Create Custom TLP Configuration
 
-This ensures AC = performance and Battery = powersave.
+This ensures AC = performance and Battery = powersave. The full, commented config lives in [`01-custom.conf`](01-custom.conf) in this folder — copy it instead of retyping it:
 
 ```bash
-sudo bash -c 'cat >/etc/tlp.d/01-custom.conf <<EOF
-# /etc/tlp.d/01-custom.conf
-# ---------------- TLP Custom Config (max performance on AC) -----------------
+sudo mkdir -p /etc/tlp.d
+sudo cp 01-custom.conf /etc/tlp.d/01-custom.conf
+sudo tlp start
+```
 
-CPU_SCALING_GOVERNOR_ON_AC=performance
-CPU_BOOST_ON_AC=1
-CPU_ENERGY_PERF_POLICY_ON_AC=performance
+**Before copying, adjust for your hardware:**
 
-# POWER SAVE on battery
-CPU_SCALING_GOVERNOR_ON_BAT=schedutil
-CPU_BOOST_ON_BAT=0
-CPU_ENERGY_PERF_POLICY_ON_BAT=powersave
+- `RUNTIME_PM_DENYLIST` — the NVIDIA GPU's PCI address (`lspci -nn | grep -iE "vga|3d"`, usually `01:00.0`)
+- `USB_DENYLIST` — vendor:product IDs of USB devices that must stay awake (`lsusb`)
+- `PLATFORM_PROFILE_*` — only applied if `/sys/firmware/acpi/platform_profile` exists on your model
+- `STOP_CHARGE_THRESH_BAT0` — ASUS laptops support only a stop threshold; a start threshold is ignored
 
-# Platform profile (supported on ASUS)
-PLATFORM_PROFILE_ON_AC=performance
-PLATFORM_PROFILE_ON_BAT=low-power
+**Verify TLP accepted every setting** (unknown or invalid keys are reported here):
 
-# Runtime PM
-# RUNTIME_PM_ON_AC=off (Device was alive even after shutdown)
-RUNTIME_PM_ON_AC=auto
-RUNTIME_PM_ON_BAT=auto
-
-# Disable Nvidia ASPM
-NVIDIA_ASPM=0
-
-# USB autosuspend & exceptions
-USB_AUTOSUSPEND=1
-# USB_AUTOSUSPEND_ON_AC=0 (Device was alive even after shutdown)
-USB_AUTOSUSPEND_ON_AC=1
-USB_AUTOSUSPEND_ON_BAT=1
-
-# Keep your USB hubs + Logitech receiver awake
-USB_DENYLIST="05e3:0610 05e3:0625 0bda:5411 046d:c548"
-# Prevent monitor USB hub(s) from being autosuspended (Genesys Logic hubs: 05e3:0610, 05e3:0625)
-# Run: lsusb  (or check diagnostics.sh output for device IDs)
-
-# SATA link power
-SATA_LINKPWR_ON_AC=max_performance
-SATA_LINKPWR_ON_BAT=min_power
-
-# WiFi power saving
-WIFI_PWR_ON_AC=off
-WIFI_PWR_ON_BAT=on
-
-# Battery care
-START_CHARGE_THRESH_BAT0=60
-STOP_CHARGE_THRESH_BAT0=80
-
-
-
-# Prevent Nvidia device from runtime PM
-RUNTIME_PM_BLACKLIST="pci:0000:01:00.0"
-# ---------------- Hardware-Specific Power Management Fixes -----------------
-# NOTE: Update these values for your hardware by running diagnostics.sh:
-#   1. For NVIDIA GPU PCI address: Look for "01:00.0" pattern in PCI devices section
-#   2. For USB device IDs: Check "USB Devices (lsusb)" section for vendor:product IDs
-#   3. Format: RUNTIME_PM_BLACKLIST uses "pci:0000:XX:YY.Z" notation
-#   4. Format: USB_DENYLIST uses "VENDOR_ID:PRODUCT_ID" space-separated list
-
-# Prevent GPU PCI device from being runtime-suspended (NVIDIA GPU at PCI address 01:00.0)
-# Run: sudo lspci -nn | grep -i vga  (or check diagnostics.sh output)
-EOF'
+```bash
+sudo tlp-stat -c | grep -iE "01-custom|unknown|invalid"
 ```
 
 ---
 
 # 5. Optimize NVIDIA Behavior (Maximum Performance on AC)
 
-Enable persistence mode:
+Enable persistence mode (keeps the driver initialised; survives reboots, unlike `nvidia-smi -pm 1`):
 
 ```bash
-sudo nvidia-smi -pm 1
+sudo systemctl enable --now nvidia-persistenced
 ```
 
-Enable DRM modesetting:
+Enable DRM modesetting (already the default on driver 560+, harmless to set explicitly):
 
 ```bash
 sudo bash -c 'cat >/etc/modprobe.d/nvidia-power.conf <<EOF
@@ -351,15 +296,23 @@ echo 0 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
 
 # 7. SSD I/O Scheduler Optimization
 
+CachyOS already ships scheduler rules in `/usr/lib/udev/rules.d/60-ioschedulers.rules`. Check what is active before adding your own:
+
 ```bash
-sudo bash -c 'cat >/etc/udev/rules.d/60-ssd.rules <<EOF
-ACTION=="add|change", KERNEL=="nvme0n1", ATTR{queue/scheduler}="mq-deadline"
-ACTION=="add|change", KERNEL=="sda", ATTR{queue/scheduler}="deadline"
+cat /sys/block/*/queue/scheduler    # active scheduler is in [brackets]
+```
+
+Only if you want different schedulers, override with a rule of your own (`deadline` no longer exists on multi-queue kernels; use `mq-deadline`, `bfq`, `kyber` or `none`):
+
+```bash
+sudo bash -c 'cat >/etc/udev/rules.d/61-ssd.rules <<EOF
+ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
 EOF'
 ```
 
 ```bash
-sudo udevadm control --reload
+sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=block
 ```
 
 ---
@@ -370,8 +323,7 @@ Below is your **full, separate GRUB config**.
 It includes:
 
 - intel_pstate improvements
-- NVIDIA dynamic power management
-- Intel iGPU firmware loading
+- Intel iGPU HuC firmware loading (`i915.enable_guc=2`; GuC submission, value `3`, is not supported on Kaby Lake)
 - Performance tuning flags
 
 Replace your GRUB defaults with this:
@@ -386,7 +338,7 @@ Paste:
 GRUB_DEFAULT=0
 GRUB_TIMEOUT=3
 GRUB_DISTRIBUTOR="CachyOS"
-GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active i915.enable_guc=3 nvidia.NVreg_DynamicPowerManagement=3 quiet splash loglevel=3 rd.udev.log_priority=3"
+GRUB_CMDLINE_LINUX_DEFAULT="intel_pstate=active i915.enable_guc=2 quiet splash loglevel=3 rd.udev.log_priority=3"
 GRUB_CMDLINE_LINUX=""
 ```
 
@@ -411,11 +363,10 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 
 ## On Battery:
 
-- CPU governor = **schedutil**
+- CPU governor = **powersave** (dynamic scaling, power-saving energy policy)
 - Turbo disabled
 - USB autosuspend
-- NVIDIA power-saver mode
-- Battery charge limited to 75–90% for longevity
+- Battery stops charging at 80% for longevity
 
 All switching is automatic.
 
@@ -436,7 +387,6 @@ Run these to confirm everything is active:
 ```bash
 systemctl status tlp
 systemctl status thermald
-systemctl status cpupower
 
 tlp-stat -s | grep Mode
 
@@ -446,7 +396,7 @@ cpupower frequency-info | sed -n '1,40p'
 
 cat /proc/cmdline
 
-sudo nvidia-smi -q | egrep -i "Persistence|Power Management"
+sudo nvidia-smi -q | grep -iE "Persistence|Power Management"
 ```
 
 ---
@@ -463,7 +413,7 @@ sudo cp /etc/default/grub.backup.* /etc/default/grub
 
 # Or manually edit to remove added kernel parameters
 sudo nano /etc/default/grub
-# Remove: intel_pstate=active i915.enable_guc=3 nvidia.NVreg_DynamicPowerManagement=3
+# Remove: intel_pstate=active i915.enable_guc=2
 
 # Apply changes
 sudo grub-mkconfig -o /boot/grub/grub.cfg
@@ -528,7 +478,7 @@ This README handles cooling safely via CPU/GPU power limits and thermald.
 
 ---
 
-# 13. Important Safety Checks Before Running Commands
+# 14. Important Safety Checks Before Running Commands
 
 **These checks must be done before applying performance configs. Running commands blindly can cause overheating or unexpected behavior if the hardware does not expose required interfaces.**
 
@@ -653,18 +603,19 @@ Your system supports manual fan control and must be configured differently.
 
 ---
 
-## ⚠ Check 4 — Ensure `thermald`, `tlp`, and `cpupower` start correctly
+## ⚠ Check 4 — Ensure `thermald` and `tlp` start correctly
 
 Run:
 
 ```bash
-systemctl status thermald tlp cpupower --no-pager
+systemctl status thermald tlp --no-pager
 ```
 
-All three should show:
+Expected:
 
 ```
-Active: active (running)
+thermald: Active: active (running)
+tlp:      Active: active (exited)
 ```
 
 If one shows `failed`:

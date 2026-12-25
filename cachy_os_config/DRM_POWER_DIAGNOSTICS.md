@@ -307,7 +307,7 @@ PCI device: 0000:01:00.0
  device: 0x174d
 ```
 
-**Use:** `RUNTIME_PM_BLACKLIST="pci:0000:01:00.0"` in TLP config
+**Use:** `RUNTIME_PM_DENYLIST="01:00.0"` in TLP config
 
 ### Finding USB Device IDs
 
@@ -387,7 +387,7 @@ Use this script's output to populate hardware-specific settings in `/etc/tlp.d/0
    sudo nano /etc/tlp.d/01-custom.conf
 
    # Add discovered values:
-   RUNTIME_PM_BLACKLIST="pci:0000:01:00.0"
+   RUNTIME_PM_DENYLIST="01:00.0"
    USB_DENYLIST="05e3:0610 05e3:0625 0bda:5411 046d:c548"
    ```
 

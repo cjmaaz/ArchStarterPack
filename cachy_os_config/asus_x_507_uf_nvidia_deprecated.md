@@ -64,7 +64,7 @@ echo "✓ Backups created successfully"
 ### Install base tools
 ```bash
 sudo pacman -Syu
-sudo pacman -S inxi lm_sensors psensor thermald cpupower --noconfirm
+sudo pacman -S inxi lm_sensors psensor thermald cpupower
 ```
 
 ### Detect hardware
@@ -72,7 +72,7 @@ sudo pacman -S inxi lm_sensors psensor thermald cpupower --noconfirm
 inxi -Fxx
 lspci -nnk
 lsusb
-lsmod | egrep "asus|i915|intel|nvidia"
+lsmod | grep -E "asus|i915|intel|nvidia"
 ```
 
 ### Detect temperature sensors
@@ -91,13 +91,16 @@ sudo pacman -Rns linux-cachyos-lts-nvidia
 ```
 
 ### Install DKMS-based NVIDIA modules
+The MX130 is a Maxwell GPU. NVIDIA 590+ dropped Maxwell/Pascal, so use the legacy 580xx branch (`nvidia-dkms` / `nvidia-open` will not drive it):
 ```bash
-sudo pacman -S nvidia-dkms nvidia-utils lib32-nvidia-utils nvidia-settings --noconfirm
+sudo pacman -S nvidia-580xx-dkms nvidia-580xx-utils lib32-nvidia-580xx-utils nvidia-580xx-settings
 ```
+If a name is not found, list what your repos provide with `pacman -Ss nvidia-580xx`.
 
 ### Install kernel headers (required for DKMS)
+Install headers for every kernel you boot (check with `pacman -Q | grep -E "^linux-cachyos"`):
 ```bash
-sudo pacman -S linux-cachyos-headers linux-cachyos-lts-headers --noconfirm
+sudo pacman -S linux-cachyos-bore-headers linux-cachyos-lts-headers
 ```
 
 ### Rebuild initramfs
@@ -227,12 +230,12 @@ OpenGL vendor string: NVIDIA Corporation
 
 ### CPU Governor
 ```bash
-sudo pacman -S cpupower --noconfirm
+sudo pacman -S cpupower
 sudo cpupower frequency-set -g performance
-sudo systemctl enable --now cpupower.service
 ```
+To persist it, set `governor='performance'` in `/etc/default/cpupower` and run `sudo systemctl enable --now cpupower.service`. Skip this if TLP or power-profiles-daemon manages the governor — only one tool should.
 
-### Power-Profiles-Daemon (Recommended)
+### Power-Profiles-Daemon (Recommended when not using TLP)
 ```bash
 powerprofilesctl set performance
 powerprofilesctl get
