@@ -38,6 +38,8 @@ This module provides comprehensive tools and guides for configuring and troubles
 3. **Follow configuration steps:** Apply optimizations step-by-step
 4. **Verify changes:** Use verification commands after reboot
 
+> **Other systems:** The guides are written for the X507UF, but most of it applies to any Intel laptop with hybrid NVIDIA graphics. Each hardware-specific step has an **Other systems** note covering AMD CPUs, other GPUs, other laptop vendors and other bootloaders. Start with [`diagnostics.sh`](diagnostics.sh) to find your own PCI/USB IDs and sysfs paths.
+
 ### For General Users
 
 1. **Run diagnostics:** Use [`diagnostics.sh`](diagnostics.sh) to understand your system

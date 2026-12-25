@@ -97,11 +97,15 @@ sudo pacman -S nvidia-580xx-dkms nvidia-580xx-utils lib32-nvidia-580xx-utils nvi
 ```
 If a name is not found, list what your repos provide with `pacman -Ss nvidia-580xx`.
 
+> **Other systems:** Turing (GTX 16xx / RTX 20xx) and newer use `nvidia-open-dkms nvidia-utils lib32-nvidia-utils nvidia-settings` instead. Kepler and older need `nvidia-470xx-dkms` (AUR) or `nouveau`. On CachyOS, `sudo chwd -a` detects the GPU and installs the right branch automatically.
+
 ### Install kernel headers (required for DKMS)
 Install headers for every kernel you boot (check with `pacman -Q | grep -E "^linux-cachyos"`):
 ```bash
 sudo pacman -S linux-cachyos-bore-headers linux-cachyos-lts-headers
 ```
+
+> **Other systems:** Replace these with `<kernel>-headers` for each kernel you have — e.g. `linux-cachyos-headers` (default CachyOS kernel), `linux-headers` / `linux-lts-headers` on Arch, `linux-zen-headers` for zen.
 
 ### Rebuild initramfs
 ```bash

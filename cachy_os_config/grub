@@ -23,6 +23,14 @@ GRUB_DISTRIBUTOR='CachyOS'
 #   - nvidia_drm.modeset=1: Enable NVIDIA kernel mode setting
 #   - nvidia.NVreg_UsePageAttributeTable=1: Improve NVIDIA memory performance
 #   - video=eDP-1:d: Disable internal laptop display (external monitor only)
+#
+# Other systems:
+#   - AMD CPU: replace intel_pstate=active with amd_pstate=active (Zen 2+), drop i915.*
+#   - Intel Gen12+ (Tiger Lake / Alder Lake and newer): drop i915.enable_guc (on by default)
+#   - No NVIDIA GPU: drop every nvidia* parameter
+#   - Turing+ NVIDIA laptops: NVreg_DynamicPowerManagement=0x02 is the driver default; keep or drop
+#   - Using the laptop screen: drop video=eDP-1:d (connector names: ls /sys/class/drm)
+#   - Disk swap instead of zram: drop zswap.enabled=0
 GRUB_CMDLINE_LINUX_DEFAULT='nowatchdog intel_pstate=active i915.enable_guc=2 nvidia.NVreg_DynamicPowerManagement=3 zswap.enabled=0 splash loglevel=3 nvidia_drm.modeset=1 nvidia.NVreg_UsePageAttributeTable=1 video=eDP-1:d'
 
 # Additional kernel parameters (usually empty for Arch)

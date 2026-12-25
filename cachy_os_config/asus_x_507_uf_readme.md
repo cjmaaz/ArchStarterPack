@@ -16,6 +16,8 @@ This README provides a complete, ordered, and safe guide for configuring your AS
 
 All commands are based on your hardware logs, sensor outputs, and driver status.
 
+> **Other systems:** The steps work on most Intel laptops with hybrid NVIDIA graphics. Look for the **Other systems** notes in each section — they cover AMD CPUs, non-NVIDIA or newer NVIDIA GPUs, and other laptop vendors. Run [`diagnostics.sh`](diagnostics.sh) first to see which parts apply to you.
+
 ---
 
 ## ⚠️ Before You Begin: Backup & Safety
@@ -101,6 +103,8 @@ sudo pacman -S --needed thermald tlp powertop ethtool lshw
 - **TLP is better:** TLP provides more control and features
 - **Single manager:** Only one power manager should run (TLP)
 - **Result:** TLP manages power, power-profiles-daemon removed
+
+> **Other systems:** On a desktop, or if you prefer KDE's built-in power slider, keep `power-profiles-daemon` and skip TLP (sections 2 and 4). Use one or the other, never both.
 
 ---
 
@@ -233,6 +237,8 @@ cpupower frequency-info | grep governor
 - No downclocking (maximum performance)
 - Example: CPU runs at 3.4 GHz constantly (best performance)
 
+> **Other systems:** AMD Zen 2+ with `amd-pstate` in active mode offers the same `performance`/`powersave` pair. Older AMD (`acpi-cpufreq`) or `intel_pstate=passive` also offer `schedutil` and `ondemand`. Check what you have with `cpupower frequency-info -d` (driver) and `cpupower frequency-info -g` (governors).
+
 ---
 
 # 4. Create Custom TLP Configuration
@@ -251,6 +257,8 @@ sudo tlp start
 - `USB_DENYLIST` — vendor:product IDs of USB devices that must stay awake (`lsusb`)
 - `PLATFORM_PROFILE_*` — only applied if `/sys/firmware/acpi/platform_profile` exists on your model
 - `STOP_CHARGE_THRESH_BAT0` — ASUS laptops support only a stop threshold; a start threshold is ignored
+
+> **Other systems:** Each setting in [`01-custom.conf`](01-custom.conf) has an `Other systems:` comment. In short: AMD CPUs keep the same governor values. ThinkPad/Dell/Huawei laptops can also set a start threshold. Laptops without a dGPU delete `RUNTIME_PM_DENYLIST`. On Turing+ NVIDIA or AMD dGPUs, leave the dGPU out of the denylist so runtime PM can power it off.
 
 **Verify TLP accepted every setting** (unknown or invalid keys are reported here):
 
@@ -282,6 +290,8 @@ Rebuild initramfs:
 sudo mkinitcpio -P
 ```
 
+> **Other systems:** Skip this section without an NVIDIA GPU. AMD dGPUs need no persistence daemon. On Turing+ NVIDIA laptops, persistence mode keeps the GPU from powering off (RTD3), so leave `nvidia-persistenced` disabled on battery-focused setups. If your system uses dracut instead of mkinitcpio, rebuild with `sudo dracut --regenerate-all --force`.
+
 ---
 
 # 6. Enable Intel Turbo Boost on AC
@@ -291,6 +301,8 @@ Ensures max clock speeds.
 ```bash
 echo 0 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
 ```
+
+> **Other systems:** AMD CPUs and `acpi-cpufreq` use `echo 1 | sudo tee /sys/devices/system/cpu/cpufreq/boost` instead. TLP's `CPU_BOOST_ON_AC=1` already handles both, so this step is only a one-off check.
 
 ---
 
@@ -347,6 +359,13 @@ Apply the config:
 ```bash
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
+
+> **Other systems:**
+>
+> - **AMD CPU:** use `amd_pstate=active` (Zen 2+) instead of `intel_pstate=active`, and drop `i915.enable_guc=2`.
+> - **Intel Gen12+** (11th gen / Tiger Lake and newer): drop `i915.enable_guc=2`; GuC/HuC are enabled by default.
+> - **Other bootloaders:** CachyOS can also install systemd-boot (edit `/etc/sdboot-manage.conf` → `LINUX_OPTIONS`, then `sudo sdboot-manage gen`) or Limine (edit `/etc/default/limine` → `KERNEL_CMDLINE[default]`, then `sudo limine-update`). Check which one you have with `bootctl status` or `ls /boot`.
+> - See [GRUB_PARAMETERS.md](GRUB_PARAMETERS.md) for each parameter's hardware requirements.
 
 ---
 
@@ -475,6 +494,8 @@ No `pwm1` file exists → fan **cannot** be manually controlled.
 Your fan is automatically controlled by ASUS BIOS and will ramp appropriately under load.
 
 This README handles cooling safely via CPU/GPU power limits and thermald.
+
+> **Other systems:** Fan paths differ by vendor. Find yours with `grep -H . /sys/class/hwmon/hwmon*/name` and look for `asus`, `thinkpad`, `dell_smm`, `hp`, or the motherboard chip (`nct6775`, `it87`) on desktops; then use that `hwmon*` folder in Checks 1–3. `sensors` (from `lm_sensors`) shows the same readings without needing the path. If a `pwm1` file exists you can control fans manually, e.g. with `thinkfan` on ThinkPads or `fancontrol`/CoolerControl on desktops. Intel-only: `thermald` does nothing on AMD CPUs, so skip it there.
 
 ---
 
@@ -647,5 +668,7 @@ NVIDIA-SMI has failed because it couldn't communicate with the driver
 ```
 
 STOP — reinstall NVIDIA drivers.
+
+> **Other systems:** Skip this check without an NVIDIA GPU (AMD: `glxinfo -B | grep renderer` should name your Radeon). If it fails on another NVIDIA model, check that the driver branch matches your GPU generation — see the **Other systems** note in the [GPU & Gaming Cheatsheet](GPU_GAMING_CHEATSHEET.md#3-nvidia-mx130-monitoring--power).
 
 ---

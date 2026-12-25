@@ -265,6 +265,7 @@ if command -v dmidecode &> /dev/null; then
         check_pass "Running on ASUS X507 series - fully compatible"
     else
         check_warn "Running on: $system_model (configurations optimized for ASUS X507UF, may need adaptation)"
+        echo "       Follow the 'Other systems' notes in cachy_os_config/ and replace PCI/USB IDs with your own"
     fi
 else
     check_warn "Cannot detect system model (dmidecode not available)"

@@ -25,6 +25,8 @@ Quick, copy-paste reference for running games on the NVIDIA dGPU, keeping the br
 
 Rule of thumb: **only games and 3D apps go on NVIDIA**. Forcing a browser onto the MX130 just heats it up and falls back to CPU decoding.
 
+> **Other systems:** Check your GPUs with `lspci -k | grep -A3 -E "VGA|3D"`. Intel + AMD or AMD + AMD hybrids use `DRI_PRIME=1 <app>` (or `switcherooctl launch <app>`) instead of `prime-run`. A desktop or single-GPU laptop needs neither. NVIDIA GTX 10xx/16xx and newer do have NVDEC, so `libva-nvidia-driver` is useful there.
+
 ---
 
 ## 1. American Truck Simulator: Resolution & Launch Options
@@ -35,6 +37,8 @@ Rule of thumb: **only games and 3D apps go on NVIDIA**. Forcing a browser onto t
 - **Lower for higher FPS:** `1680 x 1050 (8:5)` → `1440 x 900 (8:5)` → `1280 x 800 (8:5)`
 
 Pick the 8:5 entries in the in-game dropdown; 16:9 modes (`1920 x 1080`) letterbox or stretch on a 16:10 panel.
+
+> **Other systems:** Find your panel's native mode with `kscreen-doctor -o` and keep the same aspect ratio when going lower. For a 16:9 panel: `1920 x 1080` → `1600 x 900` → `1366 x 768` / `1280 x 720`.
 
 ### Steam launch options
 
@@ -48,6 +52,8 @@ prime-run %command% -mm_pool_size 1024 -nointro
 - `-mm_pool_size 1024` — sets the SCS engine's memory-manager pool (in MB). It is a common tweak for low-memory systems; compare load times and stutter with and without it, because its effect on VRAM use is not documented by SCS.
 - `-nointro` — skips intro videos for faster startup.
 
+> **Other systems:** On Intel + AMD or AMD + AMD hybrids replace `prime-run` with `DRI_PRIME=1`. On a single-GPU machine drop it and start the line with `%command%`. With 4 GB+ VRAM, `-mm_pool_size` can be dropped or raised (e.g. `2048`).
+
 With `gamemode` and `mangohud` installed (see [PACKAGES.md](../linux-packages/PACKAGES.md#recommended-additions)), the full line becomes:
 
 ```text
@@ -60,15 +66,19 @@ prime-run gamemoderun mangohud %command% -mm_pool_size 1024 -nointro
 - **Texture quality:** Medium
 - **Vegetation / grass density:** Low to Medium — recent ATS updates raised vegetation memory use, and overflowing 2 GB into system RAM causes slideshow lag
 
+> **Other systems:** With 4 GB VRAM, High textures and Medium vegetation are usually fine; with 6 GB+, start at High/Ultra and lower only if MangoHud shows VRAM near full. Integrated-only GPUs share system RAM, so stay at Low/Medium and 75% scaling.
+
 ### Steam UI VRAM fix
 
-Open **Steam → Settings → Interface** and turn **off** _"Enable GPU accelerated rendering in web views"_. This stops the Steam client from holding ~370 MiB of NVIDIA VRAM at idle.
+Open **Steam → Settings → Interface** and turn **off** _"Enable GPU accelerated rendering in web views"_. This stops the Steam client from holding ~370 MiB of NVIDIA VRAM at idle. On GPUs with 4 GB+ VRAM this matters less; leave it on if the Steam UI feels sluggish.
 
 ---
 
 ## 2. Clearing Game & Shader Caches (When Laggy or Slow to Boot)
 
 **Close Steam completely before running these.** ATS's Steam app ID is `270880`.
+
+> **Other systems / other games:** Replace `270880` with the game's app ID (it is the number in the game's Steam store URL, or `ls ~/.local/share/Steam/steamapps/compatdata`). Euro Truck Simulator 2 is `227300`. Flatpak Steam keeps everything under `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/` instead of `~/.local/share/Steam/`.
 
 ```bash
 ATS_PFX=~/.local/share/Steam/steamapps/compatdata/270880/pfx
@@ -117,6 +127,8 @@ lsattr -d ~/.local/share/Steam/steamapps/shadercache   # should show the 'C' fla
 ```
 
 `+C` disables compression and checksums for those files, which is fine for a disposable cache. Do not set it on directories holding data you care about.
+
+> **Other systems:** Only BTRFS needs this. On ext4 or XFS skip `chattr +C` — check your filesystem with `findmnt -no FSTYPE ~`.
 
 ### Proton version
 
@@ -168,6 +180,13 @@ prime-run vulkaninfo --summary | grep deviceName
 
 **Driver branch:** NVIDIA 590+ dropped Maxwell/Pascal support, which is why this machine uses `nvidia-580xx-dkms`. Do not switch to `nvidia-open` or the regular `nvidia-dkms` — they will not drive the MX130.
 
+> **Other systems:** Pick the driver by GPU generation (`lspci -nn | grep -i nvidia`, then look the chip up):
+>
+> - Turing (GTX 16xx / RTX 20xx) and newer → `nvidia-open-dkms` (CachyOS: `chwd` / `cachyos-kernel-manager` picks it automatically)
+> - Maxwell / Pascal (GTX 9xx / 10xx, MX1xx/MX2xx/MX3xx) → `nvidia-580xx-dkms`
+> - Kepler (GTX 6xx/7xx) and older → `nvidia-470xx-dkms` from the AUR, or the in-kernel `nouveau` driver
+> - AMD → nothing to install; Mesa (`mesa`, `vulkan-radeon`) is the driver
+
 ---
 
 ## 4. Intel iGPU: Hardware Video Acceleration (YouTube / Brave)
@@ -177,6 +196,13 @@ prime-run vulkaninfo --summary | grep deviceName
 ```bash
 sudo pacman -S --needed intel-media-driver libva-utils intel-gpu-tools
 ```
+
+> **Other systems:**
+>
+> - Intel Broadwell (5th gen) and newer → `intel-media-driver` (iHD)
+> - Intel Haswell (4th gen) and older → `libva-intel-driver` (i965) and `LIBVA_DRIVER_NAME=i965`
+> - AMD → VA-API ships with `mesa` (`LIBVA_DRIVER_NAME=radeonsi`); monitor with `nvtop` or `radeontop` instead of `intel_gpu_top`
+> - NVIDIA-only GTX 10xx/16xx and newer → `libva-nvidia-driver` (`LIBVA_DRIVER_NAME=nvidia`)
 
 **Verify VA-API is active:**
 
@@ -223,6 +249,8 @@ Save (`Ctrl+O`, `Enter`), exit (`Ctrl+X`), then fully restart Brave:
 killall brave
 ```
 
+> **Other systems:** Chromium reads `~/.config/chromium-flags.conf` and Google Chrome reads `~/.config/chrome-flags.conf`, with the same lines. Firefox needs no flags — VA-API is on by default; check `about:support` → _Media_. On an X11 session drop the `--ozone-platform-hint=auto` line.
+
 Verify:
 
 - `brave://version` → **Command Line** should include the flags above. If not, your Brave package reads a different flags file (check the package's launcher script with `pacman -Ql <brave-package> | grep bin/`).
@@ -233,6 +261,8 @@ Verify:
 Kabylake decodes H.264, HEVC and VP9 in hardware but **not AV1**. If YouTube serves AV1, Brave falls back to CPU decoding even with VA-API working.
 
 Install the **enhanced-h264ify** extension and tick **Block AV1** only. Leave VP9 unblocked so 1080p60/1440p still decode in hardware.
+
+> **Other systems:** Intel Tiger Lake (11th gen) / Arc and newer, AMD RX 6000 / Ryzen 6000 and newer, and NVIDIA RTX 30xx and newer decode AV1 in hardware. Skip this step on those — check with `vainfo | grep -i av1`.
 
 After restarting Brave, play a video and re-check `sudo intel_gpu_top` — the `Video` row should rise above 0% and CPU usage should drop.
 

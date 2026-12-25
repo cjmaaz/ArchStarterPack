@@ -4,6 +4,8 @@
 **Applicable To:** CachyOS, Arch Linux, and Arch-based distributions
 **Hardware Context:** ASUS X507UF (Intel i5-8250U + Intel UHD 620 + NVIDIA MX130)
 
+> **Other systems:** Each parameter below lists the hardware it needs. As a rule, Intel-only parameters (`intel_pstate`, `i915.*`) are dropped on AMD, `nvidia*` parameters are dropped without an NVIDIA GPU, and `video=eDP-1:d` is only for laptops that run lid-closed on an external monitor. CachyOS installs using systemd-boot or Limine set the same parameters in `/etc/sdboot-manage.conf` or `/etc/default/limine` instead of `/etc/default/grub`.
+
 ---
 
 ## Overview
@@ -77,6 +79,8 @@ cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference
 
 - **`intel_pstate=passive`:** Runs as `intel_cpufreq` and exposes the generic governors (`schedutil` etc.)
 - **Omitting parameter:** On HWP-capable CPUs like the i5-8250U the kernel already picks active mode, so the parameter mainly documents intent and guards against distro defaults changing
+
+> **Other systems:** On AMD Zen 2 and newer, use `amd_pstate=active` instead (the default on kernel 6.5+ for most Zen 3+/Zen 4 systems; check with `cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver`). It provides the same `performance`/`powersave` governors and EPP values, so the TLP config works unchanged. Pre-Zen 2 AMD uses `acpi-cpufreq` and needs no parameter.
 
 **Real-world example:**
 
@@ -322,6 +326,8 @@ dmesg | grep -iE "guc|huc"
 - `eDP-1` - Internal laptop screen
 - `HDMI-A-1` - HDMI port
 - `DP-1` - DisplayPort
+
+> **Other systems:** Connector names vary (`eDP-2`, `LVDS-1` on older laptops, `DP-3` on docks). List yours with `ls /sys/class/drm/ | grep -- -` or `kscreen-doctor -o`, and use the name without the `cardN-` prefix.
 
 **⚠️ Warning:** Only use if you're certain you don't need the internal display. Can make troubleshooting difficult.
 

@@ -309,6 +309,8 @@ PCI device: 0000:01:00.0
 
 **Use:** `RUNTIME_PM_DENYLIST="01:00.0"` in TLP config
 
+> **Other systems:** Use whatever address your report shows (vendor `0x10de` = NVIDIA, `0x1002` = AMD, `0x8086` = Intel). Only denylist a dGPU that misbehaves with runtime PM. Turing+ NVIDIA and AMD dGPUs rely on runtime PM to power off, so leave them out.
+
 ### Finding USB Device IDs
 
 From `usb-sysfs.txt`:
