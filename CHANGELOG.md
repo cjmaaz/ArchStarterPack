@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **GPU, Gaming & Video Acceleration Cheat Sheet** (`cachy_os_config/GPU_GAMING_CHEATSHEET.md`) - `prime-run` launch options, Proton/shader cache cleanup, BTRFS CoW tuning, NVIDIA monitoring, Intel VA-API in Brave on Wayland
+- **Installed package list** (`linux-packages/package-lists/`) with `save-package-list.sh` to regenerate it, and `linux-packages/PACKAGES.md` with a categorized inventory, restore commands, and recommended additions/removals for the X507UF
 - **Pi-hole Network DNS Module** (`pi-hole/`) with quick start guide, router/DHCP wiring, and advanced docs for Unbound, IPv6-safe setup, and hardcoded DNS/DoH blocking.
 - **Android Debloating & Privacy Module** (`android/`) with an ADB-based investigation workflow, safe debloat model, and starter telemetry domains + Pi-hole regex deny examples.
 - **Virtualization Module** (`vm/`) - Complete KVM/QEMU/libvirt learning path

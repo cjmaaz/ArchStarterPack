@@ -102,7 +102,16 @@ Before using this module, you should have:
 - Runtime power management analysis
 - **Tool:** [`drm-power-diagnostics.sh`](drm-power-diagnostics.sh)
 
-### 5. Optional Extensions
+### 5. GPU, Gaming & Video Acceleration
+
+**GPU & Gaming Cheat Sheet** → [`GPU_GAMING_CHEATSHEET.md`](GPU_GAMING_CHEATSHEET.md)
+
+- Running games on the NVIDIA MX130 with `prime-run` (American Truck Simulator example)
+- Clearing Proton/shader caches and BTRFS Copy-on-Write tuning
+- NVIDIA monitoring and persistence
+- Intel VA-API hardware video decoding in Brave on Wayland
+
+### 6. Optional Extensions
 
 **Optional Features** → [`optional_extract.md`](optional_extract.md)
 
@@ -190,6 +199,7 @@ Before using this module, you should have:
 | [`GRUB_PARAMETERS.md`](GRUB_PARAMETERS.md)             | Kernel parameters explained  | Configuring GRUB       |
 | [`DRM_POWER_DIAGNOSTICS.md`](DRM_POWER_DIAGNOSTICS.md) | DRM/power diagnostics guide  | Display/power issues   |
 | [`asus_x_507_uf_readme.md`](asus_x_507_uf_readme.md)   | ASUS X507UF optimization     | Optimizing ASUS laptop |
+| [`GPU_GAMING_CHEATSHEET.md`](GPU_GAMING_CHEATSHEET.md) | Gaming, GPU & VA-API tips    | Gaming or video decode |
 | [`optional_extract.md`](optional_extract.md)           | Optional diagnostic features | Advanced diagnostics   |
 
 ---

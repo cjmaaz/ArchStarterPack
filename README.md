@@ -74,6 +74,13 @@ Comprehensive guides for configuring and optimizing CachyOS on ASUS X507UF (Inte
   - GRUB kernel parameters
   - HDMI-first boot configuration
 
+- **[GPU, Gaming & Video Acceleration Cheat Sheet](cachy_os_config/GPU_GAMING_CHEATSHEET.md)** - Hybrid Intel + MX130 quick reference
+
+  - `prime-run` Steam launch options and 16:10 resolutions (American Truck Simulator)
+  - Proton/shader cache cleanup and BTRFS Copy-on-Write tuning
+  - NVIDIA monitoring and persistence daemon
+  - Intel VA-API hardware video decoding in Brave (Wayland) and AV1 blocking
+
 - **[Hardware Diagnostics Toolkit](cachy_os_config/extract.md)** - Comprehensive system diagnostics scripts
 
   - `diagnostics.sh` - Full system diagnostics with command visibility
@@ -492,6 +499,7 @@ Complete guide for installing and managing applications on Arch-based systems. L
 
 - **[Package Management Guide](linux-packages/README.md)** - Comprehensive AppImage and package installation guide
 - **[Flatpak Sandboxing Issues](linux-packages/FLATPAK_SANDBOXING.md)** - Troubleshooting browser settings and data persistence problems
+- **[Installed Packages & Recommendations](linux-packages/PACKAGES.md)** - Saved package list of the main machine (`package-lists/`), `save-package-list.sh` to refresh it, restore commands, and performance-focused additions/removals
   - Choosing between AppImage and `.deb` formats
   - Installing FUSE dependency
   - Running and integrating AppImages
@@ -827,7 +835,10 @@ ArchStarterPack/
 │   └── PULL_REQUEST_TEMPLATE.md        # PR template
 ├── linux-packages/
 │   ├── README.md                       # Package management and AppImage guide
-│   └── FLATPAK_SANDBOXING.md           # Flatpak sandboxing troubleshooting
+│   ├── FLATPAK_SANDBOXING.md           # Flatpak sandboxing troubleshooting
+│   ├── PACKAGES.md                     # Installed packages inventory & recommendations
+│   ├── package-lists/                  # Saved pacman package lists
+│   └── scripts/save-package-list.sh    # Regenerates package-lists/
 ├── system-optimization/
 │   ├── README.md                       # System optimization main guide
 │   ├── PACKAGE_CLEANUP.md              # Package cleanup guide
@@ -845,6 +856,7 @@ ArchStarterPack/
 ├── cachy_os_config/
 │   ├── asus_x_507_uf_readme.md         # Main performance & power guide
 │   ├── asus_x_507_uf_nvidia_deprecated.md  # External monitor setup
+│   ├── GPU_GAMING_CHEATSHEET.md         # Gaming, NVIDIA & VA-API cheat sheet
 │   ├── diagnostics.sh                   # System diagnostics tool
 │   ├── drm-power-diagnostics.sh         # DRM/power/USB diagnostics tool
 │   ├── 01-custom.conf                   # TLP custom configuration example

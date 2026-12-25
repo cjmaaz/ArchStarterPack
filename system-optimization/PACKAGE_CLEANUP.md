@@ -114,8 +114,8 @@ This guide covers safe practices for identifying and removing unnecessary packag
 # Backup installed packages list
 pacman -Qqe > installed-packages-$(date +%Y%m%d).txt
 
-# Backup AUR packages (if using paru)
-paru -Qqe > aur-packages-$(date +%Y%m%d).txt
+# Backup AUR/foreign packages
+pacman -Qqem > aur-packages-$(date +%Y%m%d).txt
 
 # Backup Flatpak applications
 flatpak list > flatpak-apps-$(date +%Y%m%d).txt
@@ -130,9 +130,9 @@ flatpak list > flatpak-apps-$(date +%Y%m%d).txt
 - **`installed-packages-$(date +%Y%m%d).txt`:** Filename with date
 - **Result:** Text file with package list
 
-**`paru -Qqe > aur-packages-$(date +%Y%m%d).txt`:**
+**`pacman -Qqem > aur-packages-$(date +%Y%m%d).txt`:**
 
-- **`paru -Qqe`:** Lists all AUR packages
+- **`pacman -Qqem`:** Lists explicitly installed foreign (AUR/manually built) packages (`paru -Qqe` would list every explicit package, not just AUR ones)
 - **`>`:** Saves to file
 - **`aur-packages-$(date +%Y%m%d).txt`:** Filename with date
 - **Result:** Text file with AUR package list
@@ -143,6 +143,8 @@ flatpak list > flatpak-apps-$(date +%Y%m%d).txt
 - **`>`:** Saves to file
 - **`flatpak-apps-$(date +%Y%m%d).txt`:** Filename with date
 - **Result:** Text file with Flatpak app list
+
+**Versioned in this repo:** [`../linux-packages/scripts/save-package-list.sh`](../linux-packages/scripts/save-package-list.sh) writes all of these into `linux-packages/package-lists/` so the list can be committed. See [Installed Packages & Recommendations](../linux-packages/PACKAGES.md).
 
 ---
 

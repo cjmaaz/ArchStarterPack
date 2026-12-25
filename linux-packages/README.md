@@ -13,6 +13,7 @@ This document explains:
 
 - **[AUR Package Installation](./AUR_INSTALLATION.md)** - Building and maintaining packages from the Arch User Repository
 - **[Flatpak Sandboxing Issues](./FLATPAK_SANDBOXING.md)** - Troubleshooting browser settings and data persistence
+- **[Installed Packages & Recommendations](./PACKAGES.md)** - Saved package list of the main machine, restore commands, and suggested additions/removals
 
 It is written for:
 
