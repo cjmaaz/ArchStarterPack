@@ -3,7 +3,7 @@
 # ============================================
 # ArchStarterPack Prerequisites Checker
 # ============================================
-# Last Updated: November 2025
+# Last Updated: December 2026
 # Purpose: Validate system compatibility before applying configurations
 
 set -e
@@ -30,17 +30,17 @@ echo ""
 # Function to check and report
 check_pass() {
     echo -e "${GREEN}✓${NC} $1"
-    ((PASS++))
+    PASS=$((PASS + 1))
 }
 
 check_warn() {
     echo -e "${YELLOW}⚠${NC} $1"
-    ((WARN++))
+    WARN=$((WARN + 1))
 }
 
 check_fail() {
     echo -e "${RED}✗${NC} $1"
-    ((FAIL++))
+    FAIL=$((FAIL + 1))
 }
 
 # Check 1: Operating System
@@ -87,7 +87,7 @@ fi
 
 # Check 5: Essential Tools
 echo -e "\n${BLUE}[5] Checking Essential Tools...${NC}"
-essential_tools=("git" "nano" "systemctl" "grep" "sed")
+essential_tools=("git" "systemctl" "grep" "sed")
 for tool in "${essential_tools[@]}"; do
     if command -v "$tool" &> /dev/null; then
         check_pass "$tool found"
@@ -95,6 +95,18 @@ for tool in "${essential_tools[@]}"; do
         check_fail "$tool not found"
     fi
 done
+editor_found=""
+for editor in nano micro vim nvim; do
+    if command -v "$editor" &> /dev/null; then
+        editor_found="$editor"
+        break
+    fi
+done
+if [ -n "$editor_found" ]; then
+    check_pass "terminal editor found ($editor_found)"
+else
+    check_warn "no terminal editor found (guides use nano: sudo pacman -S nano)"
+fi
 
 # Check 6: Hardware Detection Tools
 echo -e "\n${BLUE}[6] Checking Hardware Detection Tools...${NC}"
@@ -113,7 +125,7 @@ echo -e "\n${BLUE}[7] Checking Module-Specific Prerequisites...${NC}"
 # CachyOS Module
 if [ -d "$SCRIPT_DIR/cachy_os_config" ]; then
     echo -e "${BLUE}  CachyOS Configuration Module:${NC}"
-    cachy_tools=("tlp" "thermald" "cpupower" "nvidia-smi")
+    cachy_tools=("thermald" "cpupower" "nvidia-smi" "prime-run")
     for tool in "${cachy_tools[@]}"; do
         if command -v "$tool" &> /dev/null; then
             check_pass "  $tool installed"
@@ -121,6 +133,19 @@ if [ -d "$SCRIPT_DIR/cachy_os_config" ]; then
             check_warn "  $tool not installed (install before applying CachyOS configs)"
         fi
     done
+    tlp_active=false
+    ppd_active=false
+    systemctl is-enabled --quiet tlp 2>/dev/null && tlp_active=true
+    systemctl is-active --quiet power-profiles-daemon 2>/dev/null && ppd_active=true
+    if [ "$tlp_active" = true ] && [ "$ppd_active" = true ]; then
+        check_warn "  Both TLP and power-profiles-daemon are running (they conflict; keep one)"
+    elif [ "$tlp_active" = true ]; then
+        check_pass "  Power manager: TLP (matches asus_x_507_uf_readme.md)"
+    elif [ "$ppd_active" = true ]; then
+        check_pass "  Power manager: power-profiles-daemon (CachyOS default; TLP guide optional)"
+    else
+        check_warn "  No power manager active (install tlp or power-profiles-daemon)"
+    fi
 fi
 
 # LogiOps Module
@@ -164,6 +189,74 @@ if [ -d "$SCRIPT_DIR/brother_dcp-t820dw" ]; then
     done
 fi
 
+# Linux Packages Module
+if [ -d "$SCRIPT_DIR/linux-packages" ]; then
+    echo -e "${BLUE}  Linux Packages Module:${NC}"
+    for tool in paru flatpak; do
+        if command -v "$tool" &> /dev/null; then
+            check_pass "  $tool available"
+        else
+            check_warn "  $tool not installed (sudo pacman -S $tool)"
+        fi
+    done
+    if pacman -Q fuse2 &> /dev/null; then
+        check_pass "  fuse2 installed (AppImage support)"
+    else
+        check_warn "  fuse2 not installed (needed by many AppImages: sudo pacman -S fuse2)"
+    fi
+fi
+
+# System Optimization Module
+if [ -d "$SCRIPT_DIR/system-optimization" ]; then
+    echo -e "${BLUE}  System Optimization Module:${NC}"
+    for tool in paccache expac; do
+        if command -v "$tool" &> /dev/null; then
+            check_pass "  $tool available"
+        else
+            check_warn "  $tool not installed (sudo pacman -S pacman-contrib expac)"
+        fi
+    done
+fi
+
+# Networking & Pi-hole Modules
+if [ -d "$SCRIPT_DIR/networking" ]; then
+    echo -e "${BLUE}  Networking Module:${NC}"
+    for tool in dig ip nmcli; do
+        if command -v "$tool" &> /dev/null; then
+            check_pass "  $tool available"
+        else
+            check_warn "  $tool not installed (dig: sudo pacman -S bind)"
+        fi
+    done
+fi
+
+# Android Module
+if [ -d "$SCRIPT_DIR/android" ]; then
+    echo -e "${BLUE}  Android Module:${NC}"
+    if command -v adb &> /dev/null; then
+        check_pass "  adb available"
+    else
+        check_warn "  adb not installed (sudo pacman -S android-tools)"
+    fi
+fi
+
+# VM Module
+if [ -d "$SCRIPT_DIR/vm" ]; then
+    echo -e "${BLUE}  Virtualization Module:${NC}"
+    if grep -qE '(vmx|svm)' /proc/cpuinfo 2>/dev/null; then
+        check_pass "  CPU virtualization extensions present"
+    else
+        check_warn "  CPU virtualization (VT-x/AMD-V) not detected (enable it in BIOS)"
+    fi
+    for tool in virsh qemu-system-x86_64; do
+        if command -v "$tool" &> /dev/null; then
+            check_pass "  $tool available"
+        else
+            check_warn "  $tool not installed (sudo pacman -S libvirt qemu-full)"
+        fi
+    done
+fi
+
 # Check 8: Hardware Compatibility (if on ASUS X507UF)
 echo -e "\n${BLUE}[8] Checking Hardware Compatibility...${NC}"
 if command -v dmidecode &> /dev/null; then
@@ -190,6 +283,13 @@ fi
 
 # Check 10: Backup Tools
 echo -e "\n${BLUE}[10] Checking Backup Capabilities...${NC}"
+if command -v btrfs &> /dev/null && [ "$(findmnt -no FSTYPE /)" = "btrfs" ]; then
+    if command -v snapper &> /dev/null || command -v timeshift &> /dev/null; then
+        check_pass "BTRFS root with snapshot tool installed"
+    else
+        check_warn "BTRFS root without snapper/timeshift (snapshots make rollbacks easy)"
+    fi
+fi
 if command -v cp &> /dev/null && command -v rsync &> /dev/null; then
     check_pass "Backup tools available (cp, rsync)"
 elif command -v cp &> /dev/null; then

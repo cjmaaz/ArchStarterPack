@@ -14,7 +14,7 @@ RED='\033[0;31m'
 NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR/../.."
+cd "$SCRIPT_DIR/../.." || exit 1
 
 echo -e "${BLUE}============================================${NC}"
 echo -e "${BLUE}  Expert Level: Production Scenarios${NC}"

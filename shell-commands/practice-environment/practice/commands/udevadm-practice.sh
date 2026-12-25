@@ -6,7 +6,7 @@
 # Master device management and udev rules
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR/../.."
+cd "$SCRIPT_DIR/../.." || exit 1
 
 # Source the practice engine
 source "../practice/practice-engine.sh"

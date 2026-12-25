@@ -33,6 +33,11 @@ if [ "$NEED_ROOT" = true ] && [ "$EUID" -ne 0 ]; then
     exit 1
 fi
 
+# User whose caches to clean (the invoking user when run via sudo)
+TARGET_USER="${SUDO_USER:-$USER}"
+USER_HOME=$(getent passwd "$TARGET_USER" | cut -d: -f6)
+USER_HOME="${USER_HOME:-$HOME}"
+
 # Function to get directory size
 get_size() {
     if [ -d "$1" ]; then
@@ -45,36 +50,46 @@ get_size() {
 # Show cache sizes before cleanup
 echo -e "${GREEN}Before cleanup:${NC}"
 PACMAN_BEFORE=$(get_size "/var/cache/pacman/pkg")
-PARU_BEFORE=$(get_size "$HOME/.cache/paru")
-FLATPAK_BEFORE=$(get_size "$HOME/.var/app")
+PARU_BEFORE=$(get_size "$USER_HOME/.cache/paru")
+FLATPAK_BEFORE=$(get_size "/var/lib/flatpak")
 JOURNAL_BEFORE=$(journalctl --disk-usage 2>/dev/null | awk '{print $7}' || echo "N/A")
 
 echo "  Pacman cache: ${PACMAN_BEFORE}"
 echo "  Paru cache: ${PARU_BEFORE}"
-echo "  Flatpak cache: ${FLATPAK_BEFORE}"
+echo "  Flatpak (system installs): ${FLATPAK_BEFORE}"
 echo "  Journal logs: ${JOURNAL_BEFORE}"
 echo ""
 
 # Clean pacman cache
 if [ "$DRY_RUN" = false ]; then
     echo -e "${GREEN}Cleaning pacman cache...${NC}"
-    if command -v pacman &> /dev/null; then
-        pacman -Sc --noconfirm 2>/dev/null || echo "  No pacman cache to clean"
-        echo "  ✓ Pacman cache cleaned"
+    if command -v paccache &> /dev/null; then
+        paccache -rk2 || true
+        paccache -ruk0 || true
+        echo "  ✓ Pacman cache cleaned (kept 2 versions of installed packages)"
+    elif command -v pacman &> /dev/null; then
+        echo "  paccache not found (install pacman-contrib); falling back to pacman -Sc"
+        pacman -Sc --noconfirm || true
+        echo "  ✓ Pacman cache cleaned (kept installed versions only)"
     fi
 else
-    echo -e "${YELLOW}DRY-RUN: Would clean pacman cache${NC}"
+    if command -v paccache &> /dev/null; then
+        echo -e "${YELLOW}DRY-RUN: Would remove:${NC}"
+        paccache -dk2 || true
+        paccache -duk0 || true
+    else
+        echo -e "${YELLOW}DRY-RUN: Would clean pacman cache${NC}"
+    fi
 fi
 
 # Clean paru cache
 if [ "$DRY_RUN" = false ]; then
     echo -e "${GREEN}Cleaning paru cache...${NC}"
-    if command -v paru &> /dev/null; then
-        paru -Sc 2>/dev/null || echo "  No paru cache to clean"
-        echo "  ✓ Paru cache cleaned"
-    elif [ -d "$HOME/.cache/paru" ]; then
-        rm -rf "$HOME/.cache/paru/build"/* 2>/dev/null || true
-        echo "  ✓ Paru build cache cleaned"
+    if [ -d "$USER_HOME/.cache/paru/clone" ]; then
+        rm -rf "${USER_HOME:?}/.cache/paru/clone"/*
+        echo "  ✓ Paru build clones removed (re-downloaded on next AUR build)"
+    else
+        echo "  No paru cache found"
     fi
 else
     echo -e "${YELLOW}DRY-RUN: Would clean paru cache${NC}"
@@ -109,12 +124,13 @@ fi
 # Clean temporary files
 if [ "$DRY_RUN" = false ]; then
     echo -e "${GREEN}Cleaning temporary files...${NC}"
-    if [ -w "/tmp" ]; then
-        rm -rf /tmp/* /tmp/.* 2>/dev/null || true
-        echo "  ✓ Temporary files cleaned"
-    fi
+    # /tmp is a tmpfs cleared on reboot; only remove stale entries and keep live session sockets
+    find /tmp -mindepth 1 -maxdepth 1 -mtime +7 \
+        ! -name '.X*' ! -name '.ICE-unix' ! -name 'systemd-private-*' \
+        -exec rm -rf {} + 2>/dev/null || true
+    echo "  ✓ Temporary files older than 7 days removed"
 else
-    echo -e "${YELLOW}DRY-RUN: Would clean temporary files${NC}"
+    echo -e "${YELLOW}DRY-RUN: Would remove /tmp entries older than 7 days${NC}"
 fi
 
 echo ""
@@ -123,13 +139,13 @@ echo ""
 if [ "$DRY_RUN" = false ]; then
     echo -e "${GREEN}After cleanup:${NC}"
     PACMAN_AFTER=$(get_size "/var/cache/pacman/pkg")
-    PARU_AFTER=$(get_size "$HOME/.cache/paru")
-    FLATPAK_AFTER=$(get_size "$HOME/.var/app")
+    PARU_AFTER=$(get_size "$USER_HOME/.cache/paru")
+    FLATPAK_AFTER=$(get_size "/var/lib/flatpak")
     JOURNAL_AFTER=$(journalctl --disk-usage 2>/dev/null | awk '{print $7}' || echo "N/A")
 
     echo "  Pacman cache: ${PACMAN_AFTER}"
     echo "  Paru cache: ${PARU_AFTER}"
-    echo "  Flatpak cache: ${FLATPAK_AFTER}"
+    echo "  Flatpak (system installs): ${FLATPAK_AFTER}"
     echo "  Journal logs: ${JOURNAL_AFTER}"
     echo ""
     echo -e "${GREEN}Cache cleanup complete!${NC}"

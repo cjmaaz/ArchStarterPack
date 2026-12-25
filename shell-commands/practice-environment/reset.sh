@@ -18,7 +18,7 @@ NC='\033[0m' # No Color
 
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+cd "$SCRIPT_DIR" || exit 1
 
 echo -e "${BLUE}========================================${NC}"
 echo -e "${BLUE}  Reset Practice Environment${NC}"

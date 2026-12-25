@@ -13,10 +13,17 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 DRY_RUN=false
+ASSUME_YES=false
 
 # Parse arguments
-if [[ "${1:-}" == "--dry-run" ]]; then
-    DRY_RUN=true
+for arg in "$@"; do
+    case $arg in
+        --dry-run) DRY_RUN=true ;;
+        --yes|-y) ASSUME_YES=true ;;
+    esac
+done
+
+if [ "$DRY_RUN" = true ]; then
     echo -e "${YELLOW}Running in DRY-RUN mode (no changes will be made)${NC}\n"
 fi
 
@@ -29,12 +36,15 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 # Backup package list
-BACKUP_DIR="$HOME/package-backups"
+TARGET_USER="${SUDO_USER:-$USER}"
+USER_HOME=$(getent passwd "$TARGET_USER" | cut -d: -f6)
+BACKUP_DIR="${USER_HOME:-$HOME}/package-backups"
 mkdir -p "$BACKUP_DIR"
 BACKUP_FILE="$BACKUP_DIR/packages-$(date +%Y%m%d-%H%M%S).txt"
 
 echo -e "${GREEN}Creating package list backup...${NC}"
 pacman -Qqe > "$BACKUP_FILE" 2>/dev/null || true
+chown -R "$TARGET_USER": "$BACKUP_DIR" 2>/dev/null || true
 echo "  Backup saved to: $BACKUP_FILE"
 echo ""
 
@@ -52,14 +62,10 @@ echo "  Found ${ORPHANED_COUNT} orphaned package(s):"
 echo ""
 
 # List packages with sizes
-TOTAL_SIZE=0
 while IFS= read -r pkg; do
     if [ -n "$pkg" ]; then
-        SIZE=$(pacman -Qi "$pkg" 2>/dev/null | grep "Installed Size" | awk '{print $4$5}' || echo "0")
-        echo "  - $pkg ($SIZE)"
-        # Extract numeric size (rough estimate)
-        NUM_SIZE=$(echo "$SIZE" | grep -oE '[0-9.]+' | head -1 || echo "0")
-        TOTAL_SIZE=$((TOTAL_SIZE + NUM_SIZE))
+        SIZE=$(pacman -Qi "$pkg" 2>/dev/null | awk -F': ' '/^Installed Size/ {print $2}')
+        echo "  - $pkg (${SIZE:-unknown})"
     fi
 done <<< "$ORPHANED"
 
@@ -69,17 +75,19 @@ echo ""
 
 # Confirmation
 if [ "$DRY_RUN" = false ]; then
-    echo -e "${YELLOW}Remove these packages? [y/N]: ${NC}"
-    read -r response
-    if [[ ! "$response" =~ ^[Yy]$ ]]; then
-        echo -e "${YELLOW}Cancelled${NC}"
-        exit 0
+    if [ "$ASSUME_YES" = false ]; then
+        echo -e "${YELLOW}Remove these packages? [y/N]: ${NC}"
+        read -r response
+        if [[ ! "$response" =~ ^[Yy]$ ]]; then
+            echo -e "${YELLOW}Cancelled${NC}"
+            exit 0
+        fi
     fi
     echo ""
 
     # Remove packages
     echo -e "${GREEN}Removing packages...${NC}"
-    echo "$ORPHANED" | xargs -r pacman -Rns --noconfirm 2>/dev/null || {
+    echo "$ORPHANED" | xargs -r pacman -Rns --noconfirm || {
         echo -e "${RED}Error removing some packages${NC}"
         echo "Check the list and remove manually if needed"
         exit 1

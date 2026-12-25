@@ -14,20 +14,14 @@ NC='\033[0m'
 
 DRY_RUN=false
 SKIP_UPDATE=false
+ASSUME_YES=false
 
 # Parse arguments
 for arg in "$@"; do
     case $arg in
-        --dry-run)
-            DRY_RUN=true
-            shift
-            ;;
-        --no-update)
-            SKIP_UPDATE=true
-            shift
-            ;;
-        *)
-            ;;
+        --dry-run) DRY_RUN=true ;;
+        --no-update) SKIP_UPDATE=true ;;
+        --yes|-y) ASSUME_YES=true ;;
     esac
 done
 
@@ -51,21 +45,26 @@ if [ "$SKIP_UPDATE" = false ]; then
         # Update pacman packages
         if command -v pacman &> /dev/null; then
             echo "  Updating pacman packages..."
-            pacman -Syu --noconfirm 2>/dev/null || echo "  No pacman updates available"
-            echo "  ✓ Pacman packages updated"
+            if pacman -Syu; then
+                echo "  ✓ Pacman packages updated"
+            else
+                echo -e "${RED}  pacman -Syu failed; fix the error above before continuing${NC}"
+                exit 1
+            fi
         fi
 
-        # Update AUR packages
-        if command -v paru &> /dev/null; then
-            echo "  Updating AUR packages..."
-            paru -Syu --noconfirm 2>/dev/null || echo "  No AUR updates available"
-            echo "  ✓ AUR packages updated"
+        # Update AUR packages (paru refuses to run as root, so run it as the invoking user)
+        if command -v paru &> /dev/null && [ -n "${SUDO_USER:-}" ]; then
+            echo "  Updating AUR packages as ${SUDO_USER}..."
+            sudo -u "$SUDO_USER" paru -Sua || echo -e "${YELLOW}  AUR update failed or was cancelled${NC}"
+        elif command -v paru &> /dev/null; then
+            echo -e "${YELLOW}  Skipping AUR updates (run via sudo from your user account to include them)${NC}"
         fi
 
         # Update Flatpak applications
         if command -v flatpak &> /dev/null; then
             echo "  Updating Flatpak applications..."
-            flatpak update --noninteractive -y 2>/dev/null || echo "  No Flatpak updates available"
+            flatpak update --noninteractive -y || echo "  Flatpak update failed"
             echo "  ✓ Flatpak applications updated"
         fi
     else
@@ -82,9 +81,19 @@ if [ "$DRY_RUN" = false ]; then
     ORPHANED=$(pacman -Qdtq 2>/dev/null || true)
     if [ -n "$ORPHANED" ]; then
         ORPHANED_COUNT=$(echo "$ORPHANED" | wc -l)
-        echo "  Found ${ORPHANED_COUNT} orphaned package(s)"
-        echo "$ORPHANED" | xargs -r pacman -Rns --noconfirm 2>/dev/null || true
-        echo "  ✓ Removed orphaned packages"
+        echo "  Found ${ORPHANED_COUNT} orphaned package(s):"
+        echo "$ORPHANED" | sed 's/^/    - /'
+        REMOVE=true
+        if [ "$ASSUME_YES" = false ]; then
+            read -r -p "  Remove them? [y/N]: " response
+            [[ "$response" =~ ^[Yy]$ ]] || REMOVE=false
+        fi
+        if [ "$REMOVE" = true ]; then
+            echo "$ORPHANED" | xargs -r pacman -Rns --noconfirm || true
+            echo "  ✓ Removed orphaned packages"
+        else
+            echo "  Skipped orphan removal"
+        fi
     else
         echo "  No orphaned packages found"
     fi
@@ -103,15 +112,13 @@ echo ""
 echo -e "${GREEN}Step 3/5: Cleaning caches...${NC}"
 if [ "$DRY_RUN" = false ]; then
     # Clean pacman cache
-    if command -v pacman &> /dev/null; then
-        pacman -Sc --noconfirm 2>/dev/null || true
-        echo "  ✓ Pacman cache cleaned"
-    fi
-
-    # Clean paru cache
-    if command -v paru &> /dev/null; then
-        paru -Sc 2>/dev/null || true
-        echo "  ✓ Paru cache cleaned"
+    if command -v paccache &> /dev/null; then
+        paccache -rk2 -q || true
+        paccache -ruk0 -q || true
+        echo "  ✓ Pacman cache cleaned (kept 2 versions of installed packages)"
+    elif command -v pacman &> /dev/null; then
+        pacman -Sc --noconfirm || true
+        echo "  ✓ Pacman cache cleaned (install pacman-contrib for paccache)"
     fi
 
     # Remove unused Flatpak runtimes
@@ -135,7 +142,7 @@ echo -e "${GREEN}Step 4/5: Optimizing databases...${NC}"
 if [ "$DRY_RUN" = false ]; then
     # Refresh pacman file database
     if command -v pacman &> /dev/null; then
-        pacman -Fy --noconfirm 2>/dev/null || true
+        pacman -Fy || true
         echo "  ✓ Pacman file database refreshed"
     fi
 

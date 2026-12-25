@@ -235,8 +235,8 @@ echo "[+] Creating raw DRM snapshot..."
 {
   echo "==================== RAW DRM SNAPSHOT ===================="
   echo ""
-  cmd "find /sys/class/drm -type f -exec echo '{}:' \\; -exec cat {} 2>/dev/null \\;"
-  find /sys/class/drm -type f -exec echo '{}:' \; -exec cat {} 2>/dev/null \; | head -1000
+  cmd "find /sys/class/drm -type f -exec sh -c 'echo \"\$1:\"; cat \"\$1\" 2>/dev/null' _ {} \\;"
+  find /sys/class/drm -type f -exec sh -c 'echo "$1:"; cat "$1" 2>/dev/null' _ {} \; | head -1000
 } | redact_sensitive > "$OUTDIR/drm-raw-snapshot.txt"
 
 # 10) Final note

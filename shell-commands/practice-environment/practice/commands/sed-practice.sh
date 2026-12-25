@@ -6,7 +6,7 @@
 # Master stream editing and text transformation
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR/../.."
+cd "$SCRIPT_DIR/../.." || exit 1
 
 source "../practice/practice-engine.sh"
 
