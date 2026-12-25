@@ -810,6 +810,8 @@ brsaneconfig5 -a name=Brother model=DCPT820DW ip=<IP>
 sudo systemctl restart cups
 ```
 
+> **Other printers:** Use your model name without hyphens (e.g. `DCPT720DW`, `MFCL2710DW`); `brsaneconfig5 -q` lists the supported names. Older Brother models use `brsaneconfig4` (package `brscan4`) instead. Driverless IPP Everywhere printers from any vendor need no AUR driver — use `-m everywhere` as in the printer setup above.
+
 ---
 
 # 9. DRIVER PATHS & LOG LOCATIONS

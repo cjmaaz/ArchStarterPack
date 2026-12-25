@@ -5,6 +5,8 @@
 
 This page records which packages are installed on the main machine, groups them by purpose, and lists what to add, configure, or remove for better performance on this hardware.
 
+> **Other systems:** The inventory is specific to this machine. The recommendations below each carry an **Other systems** note for AMD/other-NVIDIA hardware. Save your own lists with [`save-package-list.sh`](scripts/save-package-list.sh) rather than reusing `installed-packages.txt`.
+
 **Files:**
 
 | File                                                                         | Contents                                                  |
@@ -117,11 +119,19 @@ sudo pacman -S --needed intel-media-driver libva-utils vulkan-intel lib32-vulkan
 | `nvtop`                                 | One live monitor for both the Intel and NVIDIA GPU                                 |
 | `switcheroo-control`                    | Adds _"Launch using Dedicated Graphics Card"_ to KDE's right-click menu; enable with `sudo systemctl enable --now switcheroo-control` |
 
+> **Other systems:**
+>
+> - AMD iGPU/dGPU: swap `intel-media-driver vulkan-intel lib32-vulkan-intel` for `vulkan-radeon lib32-vulkan-radeon` (VA-API comes with `mesa`).
+> - Intel Haswell or older: use `libva-intel-driver` instead of `intel-media-driver`.
+> - Single-GPU machines: `switcheroo-control` is not needed.
+
 Also confirm the 32-bit NVIDIA userspace is present (Proton needs it for most games):
 
 ```bash
 pacman -Q lib32-nvidia-580xx-utils || pacman -Ss nvidia-580xx
 ```
+
+> **Other systems:** Turing+ NVIDIA uses `lib32-nvidia-utils`. AMD and Intel get 32-bit support from `lib32-mesa` plus the `lib32-vulkan-*` package above.
 
 ### Gaming
 
@@ -165,6 +175,8 @@ sudo systemctl enable --now fstrim.timer           # weekly SSD TRIM
 - `ananicy-cpp` with CachyOS rules lowers the priority of background work (compilers, indexers) so games and the desktop stay responsive.
 - Monthly scrub detects silent corruption early; `btrfs-assistant` (already installed) shows the results.
 
+> **Other systems:** On ext4/XFS skip `compsize` and the scrub timer (both are BTRFS-only); `fstrim.timer` still applies to any SSD. On Arch without CachyOS repos, install `ananicy-cpp` and `cachyos-ananicy-rules-git` from the AUR.
+
 ---
 
 ## Configure What Is Already Installed
@@ -203,6 +215,8 @@ Review before removing; `sudo pacman -Rns <pkg>` also removes their now-unused d
 | `netctl`              | Alternative network manager; NetworkManager is in use (`networkmanager-openvpn`). Both active can fight over interfaces |
 | `dmraid`              | Legacy BIOS fake-RAID support; not used on a single-SSD laptop                                    |
 | `xorg-xinit`          | Only for `startx`; the session starts through `plasma-login-manager` on Wayland                   |
+
+> **Other systems:** Keep `libva-nvidia-driver` on NVIDIA GTX 10xx/16xx and newer (they have NVDEC). Keep `dmraid` if you use BIOS fake-RAID, and `xorg-xinit` if you start an X11 window manager with `startx`.
 
 Check before removing:
 

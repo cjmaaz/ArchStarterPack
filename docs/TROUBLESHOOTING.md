@@ -284,6 +284,8 @@ STOP_CHARGE_THRESH_BAT0=100
 sudo tlp start
 ```
 
+> **Other systems:** ThinkPads, Dell, Huawei and LG laptops also honour `START_CHARGE_THRESH_BAT0` (e.g. `75`), and the battery may be `BAT1`. Run `sudo tlp-stat -b` to see what your laptop supports.
+
 ---
 
 ### CPU Not Reaching Max Frequency
@@ -381,6 +383,8 @@ sudo mkinitcpio -P
 # Reboot
 sudo reboot
 ```
+
+> **Other systems:** Turing (GTX 16xx / RTX 20xx) and newer use `nvidia-open-dkms nvidia-utils lib32-nvidia-utils`; on CachyOS `sudo chwd -a` picks the right branch. Install `<kernel>-headers` for the kernels you actually run (`pacman -Q | grep -E "^linux"`), e.g. `linux-cachyos-headers` or `linux-headers`.
 
 ---
 

@@ -441,6 +441,8 @@ sudo cpupower frequency-set -g powersave    # Power saving (dynamic scaling, not
 
 **Note:** With `intel_pstate` in active mode (i5-8250U default), only `performance` and `powersave` are available; `ondemand`/`schedutil` won't work. Fine-tune the balance with the energy performance preference instead:
 
+> **Other systems:** AMD Zen 2+ with `amd-pstate` in active mode behaves the same way, and the EPP commands below work unchanged. Older AMD (`acpi-cpufreq`) and `intel_pstate=passive` do offer `schedutil`/`ondemand`. Check your driver with `cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver`.
+
 ```bash
 # Show current and available preferences
 cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference

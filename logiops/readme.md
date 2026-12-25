@@ -61,6 +61,8 @@ sudo logid -t
 
 If validation fails, do **not** start the service—fix errors first.
 
+> **Other mice:** [`logid.cfg`](logid.cfg) targets the MX Master 3S. For another HID++ mouse (MX Master 3/2S, MX Anywhere 3, etc.), set `name:` to the exact name `sudo logid -v` prints, and remove any button CIDs your mouse lacks — the CIDs are listed in the same verbose output. On Arch, LogiOps is also available prebuilt from the AUR (`paru -S logiops`), so you can skip building it yourself.
+
 ## Install/Run/Debug
 ```bash
 sudo make install

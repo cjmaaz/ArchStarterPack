@@ -41,6 +41,8 @@
 - ⚠️ Other hardware with modifications
 - ❌ Non-Arch distributions (will need significant adaptation)
 
+Hardware-specific steps (PCI/USB IDs, ASUS fan paths, NVIDIA driver branch, Intel-only kernel parameters) each have an **Other systems** note explaining what to change for AMD CPUs, other GPUs and other laptop vendors.
+
 Run `./check-prerequisites.sh` to verify compatibility.
 
 ---
