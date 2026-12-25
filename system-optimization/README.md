@@ -171,8 +171,11 @@ pacman -Rns $(pacman -Qdtq)
 **Quick Start:**
 
 ```bash
-# Clean pacman cache (keeps last 2 versions)
-sudo pacman -Sc
+# Clean pacman cache (keep 2 most recent versions; needs pacman-contrib)
+sudo paccache -rk2
+
+# Remove cached packages that are no longer installed
+sudo paccache -ruk0
 
 # Clean paru cache
 paru -Sc
@@ -238,9 +241,11 @@ free -h
 # Check swappiness
 cat /proc/sys/vm/swappiness
 
-# Set swappiness (lower = less swap usage)
+# Set swappiness (lower = less swap usage; only for disk swap)
 sudo sysctl vm.swappiness=10
 ```
+
+**Note:** With zram (the CachyOS default), a high swappiness is intended because swapping to compressed RAM is cheap. CachyOS sets `vm.swappiness=100` via `cachyos-settings`; verify with `sysctl vm.swappiness` and keep it high when using zram.
 
 **Real-world example:**
 
@@ -351,10 +356,10 @@ sudo fstrim -av
 
 ```bash
 # Check system health (no sudo needed)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
 
-# Run comprehensive maintenance (requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh)
+# Run comprehensive maintenance (requires sudo): download, then run
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
 ```
 
 **Real-world example:**
@@ -373,24 +378,16 @@ bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/s
 - Saves time
 - Consistent ✅
 
-**For Fish shell:**
+**For Fish shell / universal method (works in any shell):**
 
-```fish
-# Check system health (no sudo needed)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh | bash
-
-# Run comprehensive maintenance (requires sudo)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh | bash
-```
-
-**Universal method (works in any shell):**
+Download the script first, then run it. Piping into `bash` (`curl ... | bash`) breaks the scripts' interactive prompts and runs them without `sudo`.
 
 ```bash
 # Check system health (no sudo needed)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh | bash
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
 
 # Run comprehensive maintenance (requires sudo)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh | bash
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
 ```
 
 **Or run from local directory:**
@@ -487,7 +484,7 @@ sequenceDiagram
 
 **How:**
 
-- Many commands have `--dry-run` or `--print` flags
+- Many commands have a dry-run flag (e.g. `paccache -d`, `--dry-run`)
 - Shows what would be done without executing
 - Review output before running for real
 
@@ -552,13 +549,13 @@ pacman -Qqe > installed-packages-$(date +%Y%m%d).txt
 **Backup AUR package list (if using paru):**
 
 ```bash
-# Backup AUR package list (if using paru)
-paru -Qqe > aur-packages-$(date +%Y%m%d).txt
+# Backup AUR (foreign) package list
+pacman -Qqem > aur-packages-$(date +%Y%m%d).txt
 ```
 
 **What this does:**
 
-- **`paru -Qqe`:** Lists all AUR packages
+- **`pacman -Qqem`:** Lists explicitly installed foreign (AUR) packages only (`paru -Qqe` would list repo packages too)
 - **`>`:** Redirects output to file
 - **`aur-packages-$(date +%Y%m%d).txt`:** Filename with date
 - **Result:** Text file listing all AUR packages
@@ -606,13 +603,10 @@ This optimization guide works alongside other modules in this repository:
 
 ```bash
 # For Bash/Zsh
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
 
-# For Fish shell
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh | bash
-
-# Universal method (works in any shell)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh | bash
+# For Fish shell / universal method (works in any shell)
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
 ```
 
 **Or manually check:**
@@ -634,48 +628,27 @@ du -sh /var/cache/pacman/pkg/  # Cache size
 # Run scripts directly from GitHub
 
 # 1. Check system health (no sudo needed)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
-
-# 2. Clean orphaned packages (interactive, requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh)
-
-# 3. Clean all caches (requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh)
-
-# 4. Full system maintenance (requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
 ```
 
-**For Fish shell:**
+Scripts 2-4 need `sudo`, which can't read a `<(...)` process substitution, so download them first as shown below.
 
-```fish
-# 1. Check system health (no sudo needed)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh | bash
+**For Fish shell / universal method (works in any shell):**
 
-# 2. Clean orphaned packages (interactive, requires sudo)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh | bash
-
-# 3. Clean all caches (requires sudo)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh | bash
-
-# 4. Full system maintenance (requires sudo)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh | bash
-```
-
-**Universal method (works in any shell):**
+Download each script, then run it. Piping into `bash` breaks interactive prompts and omits `sudo`.
 
 ```bash
 # 1. Check system health (no sudo needed)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh | bash
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
 
 # 2. Clean orphaned packages (interactive, requires sudo)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh | bash
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh && sudo bash ./cleanup-packages.sh
 
 # 3. Clean all caches (requires sudo)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh | bash
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh && sudo bash ./cleanup-cache.sh
 
 # 4. Full system maintenance (requires sudo)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh | bash
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
 ```
 
 **Manual commands:**
@@ -684,8 +657,9 @@ curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-o
 # 1. Remove orphaned packages
 pacman -Qdtq | sudo pacman -Rns -
 
-# 2. Clean pacman cache (keep last 2)
-sudo pacman -Sc
+# 2. Clean pacman cache (keep 2 most recent versions, drop uninstalled)
+sudo paccache -rk2
+sudo paccache -ruk0
 
 # 3. Clean paru cache
 paru -Sc

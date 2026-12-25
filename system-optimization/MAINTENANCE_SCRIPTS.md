@@ -149,28 +149,27 @@ cd system-optimization
 
 ```bash
 # For Bash/Zsh
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
 
-# For Fish shell
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh | bash
-
-# Universal method (works in any shell)
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh | bash
+# For Fish shell / universal method (works in any shell): download, then run
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
 ```
 
 **What this does:**
 
 - **Downloads script:** Fetches script from GitHub
-- **Runs immediately:** Executes without saving
-- **No installation:** No need to download manually
+- **Runs it:** Executes the downloaded copy
+- **No clone needed:** No need to clone the whole repo
 - **Always latest:** Uses latest version from GitHub
 
 **How it works:**
 
-1. **`curl -s`:** Downloads script silently
-2. **`bash <(...)`:** Runs script in bash
+1. **`curl -fsSL`:** Downloads script silently, failing on HTTP errors (`-O` saves it under its own name)
+2. **`bash <(...)` or `bash ./script.sh`:** Runs script in bash
 3. **Script executes:** Performs health check
 4. **Shows results:** Displays system status
+
+**Why not `curl ... | bash`:** Piping a script into `bash` makes the script's stdin the download instead of your terminal, so interactive `read` prompts break. It also runs without `sudo`, which the cleanup and maintenance scripts need. Download first (or run from the cloned repo) instead.
 
 ### What It Checks
 
@@ -289,30 +288,30 @@ Startup finished in 3.2s (kernel) + 12.4s (userspace) = 15.6s
 
 ```bash
 # Run interactive cleanup
-./scripts/cleanup-packages.sh
+sudo ./scripts/cleanup-packages.sh
 
 # Dry-run mode (shows what would be removed)
-./scripts/cleanup-packages.sh --dry-run
+sudo ./scripts/cleanup-packages.sh --dry-run
+
+# Skip the confirmation prompt
+sudo ./scripts/cleanup-packages.sh --yes
 ```
 
-**Run directly from GitHub:**
+**Run directly from GitHub (works in any shell, including Fish):**
 
 ```bash
-# Normal mode (requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh)
+# Download, then run with sudo
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh && sudo bash ./cleanup-packages.sh
 
 # Dry-run mode
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh) --dry-run
-
-# For Fish shell
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh | bash -s -- --dry-run
+sudo bash ./cleanup-packages.sh --dry-run
 ```
 
 ### Features
 
 - Lists orphaned packages
 - Shows package sizes
-- Asks for confirmation before removal
+- Asks for confirmation before removal (unless `--yes` is passed)
 - Supports dry-run mode
 - Creates backup of package list
 
@@ -322,9 +321,9 @@ curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-o
 === Package Cleanup ===
 
 Found 5 orphaned packages:
-1. linux-headers (50M)
+1. python-pip (12M)
 2. python-setuptools (2M)
-3. gcc-libs (10M)
+3. nodejs-npm (10M)
 ...
 
 Total size: 62M
@@ -336,10 +335,12 @@ Removing packages...
 
 ### Safety Features
 
-- Confirmation prompt before removal
+- Confirmation prompt before removal (`--yes` skips it)
 - Backup creation before removal
 - Dry-run mode to preview changes
 - Lists packages before removal
+
+**Warning:** Review the list before confirming. Never remove kernel headers (`linux-cachyos-*-headers`) while a DKMS driver like `nvidia-580xx-dkms` is installed. See [Package Cleanup](PACKAGE_CLEANUP.md).
 
 ---
 
@@ -353,32 +354,29 @@ Removing packages...
 
 ```bash
 # Run cache cleanup
-./scripts/cleanup-cache.sh
+sudo ./scripts/cleanup-cache.sh
 
 # Dry-run mode
-./scripts/cleanup-cache.sh --dry-run
+sudo ./scripts/cleanup-cache.sh --dry-run
 ```
 
-**Run directly from GitHub:**
+**Run directly from GitHub (works in any shell, including Fish):**
 
 ```bash
-# Normal mode (requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh)
+# Download, then run with sudo
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh && sudo bash ./cleanup-cache.sh
 
 # Dry-run mode
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh) --dry-run
-
-# For Fish shell
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh | bash -s -- --dry-run
+sudo bash ./cleanup-cache.sh --dry-run
 ```
 
 ### What It Cleans
 
-- Pacman cache (keeps last 2 versions)
-- Paru cache
+- Pacman cache: `paccache -rk2` (keeps 2 most recent versions) and `paccache -ruk0` (drops uninstalled packages) when `pacman-contrib` is installed; otherwise falls back to `pacman -Sc` (removes cached packages that are no longer installed)
+- Paru cache (in the invoking user's home, resolved via `$SUDO_USER`)
 - Unused Flatpak runtimes
 - Journal logs (keeps last 7 days)
-- Temporary files (`/tmp/`)
+- Temporary files in `/tmp/` older than 7 days (X11/ICE sockets excluded)
 
 ### Output Example
 
@@ -419,47 +417,47 @@ Total space freed: 2.8G
 
 ```bash
 # Run full maintenance
-./scripts/system-maintenance.sh
+sudo ./scripts/system-maintenance.sh
 
 # Skip updates (cleanup only)
-./scripts/system-maintenance.sh --no-update
+sudo ./scripts/system-maintenance.sh --no-update
 
 # Dry-run mode
-./scripts/system-maintenance.sh --dry-run
+sudo ./scripts/system-maintenance.sh --dry-run
+
+# Don't prompt before removing orphaned packages
+sudo ./scripts/system-maintenance.sh --yes
 ```
 
-**Run directly from GitHub:**
+**Run directly from GitHub (works in any shell, including Fish):**
 
 ```bash
-# Full maintenance (requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh)
+# Download, then run with sudo
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
 
 # Skip updates (cleanup only)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh) --no-update
+sudo bash ./system-maintenance.sh --no-update
 
 # Dry-run mode
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh) --dry-run
-
-# For Fish shell
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh | bash -s -- --dry-run
+sudo bash ./system-maintenance.sh --dry-run
 ```
 
 ### What It Does
 
 1. **System Updates**
 
-   - Updates pacman packages (`pacman -Syu`)
-   - Updates AUR packages (`paru -Syu`)
+   - Updates pacman packages (`pacman -Syu`, as root)
+   - Updates AUR packages (`paru -Sua`) as the invoking user via `sudo -u "$SUDO_USER"`, only if `SUDO_USER` is set and `paru` is installed (paru refuses to run as root)
    - Updates Flatpak applications (`flatpak update`)
 
 2. **Package Cleanup**
 
-   - Removes orphaned packages
+   - Removes orphaned packages (asks for confirmation unless `--yes` is passed)
    - Removes unused dependencies
 
 3. **Cache Cleanup**
 
-   - Cleans pacman cache
+   - Cleans pacman cache (`paccache -rk2` and `paccache -ruk0` when available, otherwise `pacman -Sc`)
    - Cleans paru cache
    - Removes unused Flatpak runtimes
    - Rotates journal logs
@@ -508,10 +506,12 @@ Total space freed: 2.8G
 
 ### Safety Features
 
-- Confirmation prompts for destructive operations
-- Backup creation before major changes
+- Confirmation prompt before removing orphaned packages (skipped with `--yes`)
+- Keeps 2 cached versions of each package (`paccache -rk2`), so you can downgrade from cache
 - Dry-run mode
-- Error handling and rollback
+- Error handling (a failed step is reported and the script continues); there is no automatic rollback
+
+**Note:** For unattended runs (systemd timer, cron), pass `--yes`, otherwise the orphan-removal prompt has no terminal to answer it. AUR updates are skipped when there is no `SUDO_USER` (e.g. under a timer).
 
 ---
 
@@ -535,8 +535,7 @@ Description=System Maintenance Timer
 Requires=system-maintenance.service
 
 [Timer]
-OnCalendar=weekly
-OnCalendar=Mon 02:00
+OnCalendar=Mon *-*-* 02:00:00
 RandomizedDelaySec=1h
 Persistent=true
 
@@ -559,7 +558,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/path/to/system-optimization/scripts/system-maintenance.sh
+ExecStart=/path/to/system-optimization/scripts/system-maintenance.sh --yes
 StandardOutput=journal
 StandardError=journal
 ```
@@ -599,7 +598,7 @@ sudo crontab -e
 
 ```bash
 # Weekly maintenance (Monday 2 AM)
-0 2 * * 1 /path/to/system-optimization/scripts/system-maintenance.sh >> /var/log/maintenance.log 2>&1
+0 2 * * 1 /path/to/system-optimization/scripts/system-maintenance.sh --yes >> /var/log/maintenance.log 2>&1
 
 # Daily health check (every day at 6 AM)
 0 6 * * * /path/to/system-optimization/scripts/check-optimization.sh >> /var/log/health-check.log 2>&1
@@ -678,7 +677,7 @@ Edit scripts to customize behavior:
 nano scripts/system-maintenance.sh
 
 # Common customizations:
-# - Change cache retention (default: 2 versions)
+# - Change cache retention (default: paccache -rk2, keeps 2 versions)
 # - Change journal retention (default: 7 days)
 # - Add/remove cleanup steps
 # - Change notification method
@@ -830,17 +829,19 @@ journalctl -p err -b
 **Run scripts directly from GitHub:**
 
 ```bash
+# Download, then run (works in any shell, including Fish)
+
 # Health check (no sudo needed)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
 
 # Clean packages (interactive, requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh)
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh && sudo bash ./cleanup-packages.sh
 
 # Clean caches (requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh)
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh && sudo bash ./cleanup-cache.sh
 
 # Full maintenance (requires sudo)
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh)
+curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
 ```
 
 **Or run from local directory:**
@@ -850,13 +851,13 @@ bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/s
 ./scripts/check-optimization.sh
 
 # Clean packages (interactive)
-./scripts/cleanup-packages.sh
+sudo ./scripts/cleanup-packages.sh
 
 # Clean caches
-./scripts/cleanup-cache.sh
+sudo ./scripts/cleanup-cache.sh
 
 # Full maintenance
-./scripts/system-maintenance.sh
+sudo ./scripts/system-maintenance.sh
 ```
 
 **Schedule with systemd timer:**
@@ -870,7 +871,7 @@ sudo systemctl start system-maintenance.timer
 
 ```bash
 crontab -e
-# Add: 0 2 * * 1 /path/to/scripts/system-maintenance.sh
+# Add: 0 2 * * 1 /path/to/scripts/system-maintenance.sh --yes
 ```
 
 ---

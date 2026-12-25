@@ -131,7 +131,7 @@ This guide covers memory management, swap configuration, ZRAM setup, and optimiz
 - **Speed:** ⚡⚡⚡ (faster than swap)
 - **Capacity:** Compressed (more data in same space)
 - **Cost:** CPU cycles
-- **Example:** 4GB ZRAM = ~8GB compressed virtual memory
+- **Example:** 4GB ZRAM = up to 4GB of uncompressed swapped data; with zstd it typically occupies only ~1.3-2GB (about 1/3-1/2) of real RAM
 
 ---
 
@@ -385,6 +385,14 @@ cat /proc/sys/vm/swappiness
 - **Servers:** 1-10 (minimal swapping)
 - **Laptops:** 10-30 (balance between performance and battery)
 
+**Exception: zram (CachyOS default):** The low values above only make sense with disk swap. With zram, a high swappiness is intended because swapping to compressed RAM is cheap. CachyOS sets `vm.swappiness=100` via `cachyos-settings`; verify with:
+
+```bash
+sysctl vm.swappiness
+```
+
+If you use zram, don't lower it to 10-20.
+
 ### Creating Swap File
 
 If you don't have swap or need more:
@@ -416,6 +424,33 @@ swapon --show
 free -h
 ```
 
+**Note:** The `fallocate`/`dd` method above is for ext4 and similar filesystems. On BTRFS it fails (`swapon: Invalid argument`) unless the file is NOCOW; use the BTRFS method below instead.
+
+### Creating Swap File on BTRFS
+
+**What this does:** Creates a dedicated subvolume and a NOCOW swapfile using BTRFS's own tool.
+
+**Why a separate subvolume:** Snapshots (snapper/timeshift) of a subvolume containing an active swapfile fail. Put the swapfile in its own subvolume that is not snapshotted.
+
+```bash
+# Create a dedicated subvolume for swap
+sudo btrfs subvolume create /swap
+
+# Create a 4GB swapfile (handles NOCOW and no-compression automatically)
+sudo btrfs filesystem mkswapfile --size 4g --uuid clear /swap/swapfile
+
+# Enable swap
+sudo swapon /swap/swapfile
+
+# Make permanent (add to /etc/fstab)
+echo '/swap/swapfile none swap defaults 0 0' | sudo tee -a /etc/fstab
+
+# Verify
+swapon --show
+```
+
+**Note:** Snapshots of the parent subvolume (e.g. `@`) don't include nested subvolumes like `/swap`, so don't add `/swap` to any snapper/timeshift config.
+
 ### Removing Swap File
 
 ```bash
@@ -441,21 +476,20 @@ ZRAM creates a compressed block device in RAM, providing faster virtual memory t
 # Check if zram kernel module is loaded
 lsmod | grep zram
 
-# Check if zram-tools is installed
+# Check if zram-generator is installed
 pacman -Q zram-generator 2>/dev/null || echo "Not installed"
 ```
 
 ### Install ZRAM Tools
 
 ```bash
-# Install zram-generator (systemd-based)
+# Install zram-generator (systemd-based; zram itself is built into the kernel)
 sudo pacman -S zram-generator
-
-# Or install zram-dkms for custom kernels
-sudo pacman -S zram-dkms
 ```
 
 ### Configure ZRAM
+
+**On CachyOS, check the existing config first** (see [CachyOS ZRAM Configuration](#cachyos-zram-configuration)). A file at `/etc/systemd/zram-generator.conf` overrides the one CachyOS ships.
 
 Create `/etc/systemd/zram-generator.conf`:
 
@@ -469,7 +503,7 @@ fs-type = swap
 
 **Configuration options:**
 
-- **zram-size:** Size of ZRAM device
+- **zram-size:** Uncompressed capacity of the ZRAM device (actual RAM used is smaller after compression)
   - `ram / 2` = Half of RAM
   - `4G` = Fixed 4GB
   - `ram - 2G` = RAM minus 2GB
@@ -479,14 +513,10 @@ fs-type = swap
 ### Enable ZRAM
 
 ```bash
-# Regenerate systemd units
-sudo systemctl daemon-reload
+# Regenerate systemd units and start zram
+sudo systemctl daemon-reload && sudo systemctl start systemd-zram-setup@zram0.service
 
-# Start zram service
-sudo systemctl start systemd-zram-setup@zram0.service
-
-# Enable on boot
-sudo systemctl enable systemd-zram-setup@zram0.service
+# No "enable" needed: the unit is generated from the config on every boot
 
 # Verify
 swapon --show
@@ -495,10 +525,16 @@ swapon --show
 
 ### CachyOS ZRAM Configuration
 
-CachyOS may have ZRAM pre-configured. Check:
+CachyOS ships ZRAM pre-configured at `/usr/lib/systemd/zram-generator.conf` (from `cachyos-settings`). A file at `/etc/systemd/zram-generator.conf` overrides it, so check what you already have before creating one:
 
 ```bash
-# Check existing zram config
+# Show active zram devices (size, algorithm, compressed vs. uncompressed data)
+zramctl
+
+# Check CachyOS's shipped zram config
+cat /usr/lib/systemd/zram-generator.conf
+
+# Check for a local override
 cat /etc/systemd/zram-generator.conf 2>/dev/null
 
 # Check zram status
@@ -534,6 +570,15 @@ echo 1000 | sudo tee /proc/<PID>/oom_score_adj
 
 # Check current score
 cat /proc/<PID>/oom_score_adj
+```
+
+### systemd-oomd (Userspace OOM Killer)
+
+**What it does:** `systemd-oomd` watches memory pressure (PSI) and kills cgroups before the kernel OOM killer has to act, which keeps the desktop responsive under memory pressure.
+
+```bash
+# Check whether systemd-oomd is running
+systemctl status systemd-oomd
 ```
 
 ### Systemd Service Memory Limits
@@ -643,10 +688,13 @@ chmod +x ~/bin/check-memory.sh
 ### 2. Configure Swappiness
 
 ```bash
-# Set appropriate swappiness for your system
+# Set appropriate swappiness for your system (disk swap only)
 # Desktop: 10-20
 # Server: 1-10
 sudo sysctl vm.swappiness=10
+
+# With zram (CachyOS default), keep it high (CachyOS sets 100)
+sysctl vm.swappiness
 ```
 
 ### 3. Use ZRAM (if available)
@@ -723,7 +771,7 @@ flowchart TD
 3. Close unused applications
 4. Increase swap: Create swap file
 5. Enable ZRAM: Faster than disk swap
-6. Adjust swappiness: Lower value for less swapping
+6. Adjust swappiness: Lower value for less swapping (disk swap only; keep it high with zram)
 
 ### "Swap not being used"
 
@@ -741,7 +789,7 @@ cat /proc/sys/vm/swappiness
 
 **Solution:**
 
-- Set swappiness to 10-20: `sudo sysctl vm.swappiness=10`
+- Set swappiness to 10-20 for disk swap: `sudo sysctl vm.swappiness=10` (with zram, use a high value such as CachyOS's default of 100)
 - Or create swap if missing
 
 ### "ZRAM not working"
@@ -762,7 +810,7 @@ swapon --show | grep zram
 **Solution:**
 
 - Load zram module: `sudo modprobe zram`
-- Check configuration: `cat /etc/systemd/zram-generator.conf`
+- Check configuration: `cat /etc/systemd/zram-generator.conf` (override) or `cat /usr/lib/systemd/zram-generator.conf` (CachyOS default)
 - Restart service: `sudo systemctl restart systemd-zram-setup@zram0.service`
 
 ---
@@ -782,14 +830,19 @@ swapon --show
 # Check swappiness
 cat /proc/sys/vm/swappiness
 
-# Set swappiness
+# Set swappiness (disk swap only; keep high with zram)
 sudo sysctl vm.swappiness=10
 
-# Create swap file (4GB)
+# Create swap file (4GB, ext4)
 sudo fallocate -l 4G /swapfile
 sudo chmod 600 /swapfile
 sudo mkswap /swapfile
 sudo swapon /swapfile
+
+# Create swap file (4GB, BTRFS)
+sudo btrfs subvolume create /swap
+sudo btrfs filesystem mkswapfile --size 4g --uuid clear /swap/swapfile
+sudo swapon /swap/swapfile
 
 # Check ZRAM
 swapon --show | grep zram

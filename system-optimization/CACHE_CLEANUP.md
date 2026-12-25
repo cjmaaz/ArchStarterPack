@@ -209,56 +209,77 @@ $ du -sh /var/cache/pacman/pkg/
 - May want to clean if disk space low
 - Can free space by cleaning ✅
 
-### Clean Unused Packages (Recommended)
+### Clean Old Versions with paccache (Recommended)
 
-**What this does:** Removes packages that are not installed and not in the sync database.
+**What this does:** `paccache` (from `pacman-contrib`) removes old cached versions while keeping the N most recent versions of each package, so you can still downgrade if an update breaks something.
 
 **Why it's recommended:**
 
-- **Safe:** Only removes unused packages
-- **Keeps recent:** Preserves recent package versions
-- **Frees space:** Removes old/unused packages
-- **Maintains speed:** Keeps recent caches for performance
-
-**This removes packages that are not installed and not in the sync database:**
-
-**What "unused packages" means:**
-
-- **Not installed:** Package not currently installed
-- **Not in sync database:** Package not available in repositories
-- **Old versions:** Older versions of installed packages (keeps recent)
-- **Safe to remove:** Won't affect system
-
-**How it works:**
-
-1. **Pacman checks:** Scans cache directory
-2. **Identifies unused:** Finds packages not installed/available
-3. **Keeps recent:** Preserves recent versions of installed packages
-4. **Removes old:** Deletes old/unused packages
-5. **Frees space:** Reclaims disk space
+- **Safe:** Keeps recent versions for rollback
+- **Configurable:** You choose how many versions to keep
+- **Has a dry run:** See what would be removed before deleting anything
+- **Frees space:** Removes old versions that accumulate with every update
 
 ```bash
-# Clean unused packages (keeps last 2 versions of installed packages)
-sudo pacman -Sc
+# Install paccache
+sudo pacman -S pacman-contrib
 
-# Review what will be removed first (dry-run)
-sudo pacman -Sc --noconfirm --print
+# Dry run: show what would be removed (keep 2 most recent versions)
+paccache -dk2
+
+# Remove old versions, keep 2 most recent versions of each package
+sudo paccache -rk2
+
+# Dry run for uninstalled packages
+paccache -duk0
+
+# Remove all cached versions of uninstalled packages
+sudo paccache -ruk0
 ```
 
 **What each command does:**
 
-**`sudo pacman -Sc`:**
+**`paccache -dk2`:**
+
+- **`-d`:** Dry run (only lists candidates, deletes nothing)
+- **`-k2`:** Keep the 2 most recent versions of each package
+- **Result:** Shows what `-rk2` would remove
+
+**`sudo paccache -rk2`:**
+
+- **`-r`:** Remove candidate packages
+- **`-k2`:** Keep the 2 most recent versions of each package
+- **Result:** Old versions removed, one rollback version kept
+
+**`sudo paccache -ruk0`:**
+
+- **`-u`:** Only target packages that are no longer installed
+- **`-k0`:** Keep 0 versions
+- **Result:** Cached packages of uninstalled software removed
+
+**Automate it:** `pacman-contrib` ships `paccache.timer`, which runs `paccache -r` (keeps 3 versions) weekly:
+
+```bash
+sudo systemctl enable --now paccache.timer
+```
+
+### Clean Uninstalled Packages with pacman -Sc
+
+**What this does:** Removes cached packages that are no longer installed (and unused sync databases). It keeps only the currently installed version of each package; it does **not** keep older versions.
+
+```bash
+# Remove cached packages that are no longer installed
+sudo pacman -Sc
+```
+
+**What `sudo pacman -Sc` does:**
 
 - **`sudo`:** Root privileges needed (cache in system directory)
-- **`pacman -Sc`:** Clean cache (remove unused packages)
-- **Keeps last 2:** Preserves 2 most recent versions of installed packages
+- **`pacman -Sc`:** Remove cached packages that are not currently installed
+- **Keeps installed version only:** Older versions of installed packages are also removed, so you lose the ability to downgrade from cache
 - **Result:** Unused packages removed, space freed
 
-**`sudo pacman -Sc --noconfirm --print`:**
-
-- **`--noconfirm`:** Don't ask for confirmation
-- **`--print`:** Print what would be removed (dry-run)
-- **Result:** Shows what would be removed without actually removing
+**Note:** `pacman -Sc` has no dry-run mode. Use `paccache -duk0` to preview uninstalled packages first.
 
 **Real-world example:**
 
@@ -272,15 +293,16 @@ $ du -sh /var/cache/pacman/pkg/
 **Dry-run (see what would be removed):**
 
 ```bash
-$ sudo pacman -Sc --noconfirm --print
-# Shows list of packages that would be removed
+$ paccache -dk2
+# Lists old versions that would be removed
 ```
 
 **Clean cache:**
 
 ```bash
-$ sudo pacman -Sc
-# Removes unused packages
+$ sudo paccache -rk2
+$ sudo paccache -ruk0
+# Removes old versions and uninstalled packages
 ```
 
 **After cleanup:**
@@ -290,12 +312,6 @@ $ du -sh /var/cache/pacman/pkg/
 2.1G    /var/cache/pacman/pkg/
 # Freed 3.1GB ✅
 ```
-
-**What `pacman -Sc` does:**
-
-- Removes packages not in sync database
-- Removes old versions (keeps last 2)
-- Keeps packages for currently installed software
 
 ### Clean All Cache (Dangerous!)
 
@@ -316,14 +332,14 @@ sudo pacman -Scc
 
 ### Keep Specific Number of Versions
 
-Pacman doesn't have a built-in option to keep N versions, but you can manually clean:
+Pacman itself can't keep N versions; use `paccache -k`:
 
 ```bash
-# Keep only last version (more aggressive)
-# This requires manual cleanup or a script
+# Keep only the last version (more aggressive)
+sudo paccache -rk1
 ```
 
-**Recommended:** Use `pacman -Sc` which keeps last 2 versions automatically.
+**Recommended:** Use `sudo paccache -rk2` to keep the 2 most recent versions of each package.
 
 ---
 
@@ -433,7 +449,7 @@ flatpak repair
 flatpak uninstall --delete-data app-id
 
 # Example:
-flatpak uninstall --delete-data org.zen.browser
+flatpak uninstall --delete-data app.zen_browser.zen
 ```
 
 ### Clean Specific Application Cache
@@ -441,10 +457,10 @@ flatpak uninstall --delete-data org.zen.browser
 ```bash
 # Application data is in ~/.var/app/<app-id>/
 # Check size
-du -sh ~/.var/app/org.zen.browser/
+du -sh ~/.var/app/app.zen_browser.zen/
 
 # Remove cache (keeps settings)
-rm -rf ~/.var/app/org.zen.browser/cache/
+rm -rf ~/.var/app/app.zen_browser.zen/cache/
 
 # Remove all temporary files
 find ~/.var/app/ -type d -name "cache" -exec rm -rf {} +
@@ -525,9 +541,16 @@ Various applications create temporary files that can accumulate.
 
 ### Clean Temporary Files
 
+**Warning:** Never run `sudo rm -rf /tmp/*` (or `/tmp/.*`) on a running desktop. `/tmp` holds live X11/ICE/KDE session sockets, and deleting them breaks your session.
+
+`/tmp` is a tmpfs on Arch and is cleared on every reboot, so rebooting is the simplest cleanup. To clean without rebooting, let systemd apply its tmpfiles rules or only delete old entries:
+
 ```bash
-# Clean /tmp (system cleans on reboot, but you can clean manually)
-sudo rm -rf /tmp/*
+# Let systemd clean /tmp according to tmpfiles.d age rules
+sudo systemd-tmpfiles --clean
+
+# Or delete only entries older than 7 days, skipping X11/ICE sockets
+sudo find /tmp -mindepth 1 -maxdepth 1 -mtime +7 ! -name '.X*' ! -name '.ICE*' -exec rm -rf {} +
 
 # Clean user cache (be careful - removes application caches)
 rm -rf ~/.cache/*
@@ -561,7 +584,7 @@ Some caches are important to keep:
 flowchart TD
     Start([Start Cache Cleanup]) --> CheckSpace[Check Disk Space<br/>df -h]
     CheckSpace --> CheckPacman[Check Pacman Cache<br/>du -sh /var/cache/pacman/pkg/]
-    CheckPacman --> CleanPacman[Clean Pacman Cache<br/>pacman -Sc]
+    CheckPacman --> CleanPacman[Clean Pacman Cache<br/>paccache -rk2 / -ruk0]
     CleanPacman --> CheckParu[Check Paru Cache<br/>du -sh ~/.cache/paru/]
     CheckParu --> CleanParu[Clean Paru Cache<br/>paru -Sc]
     CleanParu --> CheckFlatpak[Check Flatpak<br/>flatpak list --runtime --unused]
@@ -569,7 +592,7 @@ flowchart TD
     CleanFlatpak --> CheckJournal[Check Journal Size<br/>journalctl --disk-usage]
     CheckJournal --> CleanJournal[Clean Journal<br/>journalctl --vacuum-time=7d]
     CleanJournal --> CheckTemp[Check Temp Files<br/>du -sh /tmp/]
-    CheckTemp --> CleanTemp[Clean Temp Files<br/>rm -rf /tmp/*]
+    CheckTemp --> CleanTemp[Clean Old Temp Files<br/>older than 7 days]
     CleanTemp --> Verify[Verify Space Freed<br/>df -h]
     Verify --> End([Cleanup Complete])
 
@@ -596,11 +619,14 @@ Use the provided script for automated cleanup:
 The script will:
 
 - Check cache sizes before cleanup
-- Clean pacman cache (keeps last 2 versions)
+- Clean pacman cache with `paccache -rk2` and `paccache -ruk0` (when `pacman-contrib` is installed)
 - Clean paru cache
 - Remove unused Flatpak runtimes
 - Rotate journal logs
+- Remove files in `/tmp` older than 7 days (X11/ICE sockets excluded)
 - Show space saved
+
+**Running under sudo:** When the script runs via `sudo`, `~` would point to `/root`. The script resolves user caches (paru in `~/.cache/paru/`, Flatpak data in `~/.var/app/`) through the home directory of `$SUDO_USER`, so the invoking user's caches are cleaned rather than root's.
 
 ---
 
@@ -625,11 +651,13 @@ cat cache-report.txt
 ### Step 2: Clean Pacman Cache
 
 ```bash
-# Check what will be removed
-sudo pacman -Sc --noconfirm --print
+# Check what will be removed (dry run)
+paccache -dk2
+paccache -duk0
 
-# Clean cache (keeps last 2 versions)
-sudo pacman -Sc
+# Remove old versions (keep 2 most recent) and uninstalled packages
+sudo paccache -rk2
+sudo paccache -ruk0
 
 # Verify cache size reduced
 du -sh /var/cache/pacman/pkg/
@@ -680,8 +708,8 @@ journalctl --disk-usage
 ### Step 6: Clean Temporary Files
 
 ```bash
-# Clean /tmp (safe, system recreates on reboot)
-sudo rm -rf /tmp/*
+# /tmp is tmpfs and cleared on reboot; otherwise remove only old entries
+sudo find /tmp -mindepth 1 -maxdepth 1 -mtime +7 ! -name '.X*' ! -name '.ICE*' -exec rm -rf {} +
 
 # Clean user cache (be selective)
 # Remove browser caches if needed
@@ -704,12 +732,12 @@ df -h
 
 ### Weekly
 
-- Clean temporary files (`/tmp/`)
+- Clean old temporary files in `/tmp/` (or just reboot)
 - Check journal size
 
 ### Monthly
 
-- Clean pacman cache (`pacman -Sc`)
+- Clean pacman cache (`paccache -rk2`, `paccache -ruk0`)
 - Clean paru cache (`paru -Sc`)
 - Remove unused Flatpak runtimes
 
@@ -732,7 +760,7 @@ error: cannot open cache directory: Permission denied
 
 **Solution:**
 
-- Use `sudo` for pacman cache: `sudo pacman -Sc`
+- Use `sudo` for pacman cache: `sudo paccache -rk2` or `sudo pacman -Sc`
 - Pacman cache is system-wide and requires root
 
 ### "Paru cache still large after cleanup"
@@ -764,7 +792,7 @@ error: cannot open cache directory: Permission denied
 ## Best Practices
 
 1. **Regular Cleanup:** Clean caches monthly
-2. **Keep Recent Versions:** Use `pacman -Sc` (keeps last 2)
+2. **Keep Recent Versions:** Use `paccache -rk2` (keeps 2 most recent versions)
 3. **Monitor Journal:** Set size limits in journald.conf
 4. **Backup Before Deep Clean:** Before `pacman -Scc`
 5. **Check Space Before Cleanup:** Know how much space you'll free
@@ -780,8 +808,9 @@ du -sh /var/cache/pacman/pkg/
 du -sh ~/.cache/paru/
 du -sh ~/.var/app/
 
-# Clean pacman cache (keeps last 2)
-sudo pacman -Sc
+# Clean pacman cache (keep 2 most recent versions, drop uninstalled)
+sudo paccache -rk2
+sudo paccache -ruk0
 
 # Clean paru cache
 paru -Sc
@@ -792,8 +821,8 @@ flatpak uninstall --unused
 # Clean journal (keep last 7 days)
 sudo journalctl --vacuum-time=7d
 
-# Clean temporary files
-sudo rm -rf /tmp/*
+# Clean temporary files older than 7 days (or just reboot)
+sudo find /tmp -mindepth 1 -maxdepth 1 -mtime +7 ! -name '.X*' ! -name '.ICE*' -exec rm -rf {} +
 ```
 
 ---

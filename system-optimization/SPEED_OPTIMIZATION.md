@@ -201,27 +201,23 @@ sudo systemctl stop service-name.service
 
 **Warning:** Only disable services you understand. Some services are required for system functionality.
 
-### Enable Parallel Boot
+### Optimize Service Timeouts (Optional)
 
-Systemd already parallelizes boot by default, but you can optimize:
+Systemd always starts services in parallel; there is nothing to enable. What you can tune is how long systemd waits for a hung service, which mainly shortens slow shutdowns ("A stop job is running...").
 
-```bash
-# Check if parallel boot is enabled (default)
-cat /etc/systemd/system.conf | grep -i parallel
-
-# Enable parallel boot explicitly (if not set)
-sudo sed -i 's/#DefaultTimeoutStartSec=90s/DefaultTimeoutStartSec=10s/' /etc/systemd/system.conf
-```
-
-### Optimize Service Timeouts
+**Warning:** Timeouts that are too short can kill services before they finish starting or saving data. Keep values conservative.
 
 ```bash
-# Edit systemd config
-sudo nano /etc/systemd/system.conf
+# Create a drop-in instead of editing /etc/systemd/system.conf
+sudo mkdir -p /etc/systemd/system.conf.d
+sudo nano /etc/systemd/system.conf.d/timeouts.conf
 
-# Set shorter timeouts:
-DefaultTimeoutStartSec=10s
-DefaultTimeoutStopSec=10s
+# Add:
+[Manager]
+DefaultTimeoutStopSec=15s
+
+# Apply
+sudo systemctl daemon-reexec
 ```
 
 ### Disable Unnecessary Kernel Modules
@@ -247,18 +243,14 @@ Optimize package and file databases for faster queries.
 ### Pacman Database Optimization
 
 ```bash
-# Refresh package database
-sudo pacman -Sy
+# Refresh package database and upgrade (never use -Sy alone: partial upgrades break systems)
+sudo pacman -Syu
 
 # Refresh file database (for pacman -F)
 sudo pacman -Fy
-
-# Optimize pacman database
-sudo pacman-optimize
-
-# Note: pacman-optimize is deprecated in newer pacman versions
-# Modern pacman optimizes automatically
 ```
+
+**Note:** Pacman's database needs no manual optimization (`pacman-optimize` was removed in pacman 5.0).
 
 ### Locate Database Optimization
 
@@ -268,47 +260,18 @@ The `locate` command uses a database to find files quickly.
 # Check if locate is installed
 which locate
 
-# Install if needed
-sudo pacman -S mlocate
+# Install plocate and enable its shipped daily update timer
+sudo pacman -S plocate && sudo systemctl enable --now plocate-updatedb.timer
 
-# Update locate database
+# Update locate database immediately
 sudo updatedb
-
-# Update database regularly (add to cron or systemd timer)
 ```
 
-### Create Systemd Timer for Updatedb
+**On BTRFS:** Exclude snapshots so `locate` doesn't index every snapshot copy. Add `.snapshots` to `PRUNENAMES` in `/etc/updatedb.conf`:
 
 ```bash
-# Create timer file
-sudo nano /etc/systemd/system/updatedb.timer
-
-# Add:
-[Unit]
-Description=Update locate database
-Requires=updatedb.service
-
-[Timer]
-OnBootSec=15min
-OnUnitActiveSec=1d
-
-[Install]
-WantedBy=timers.target
-
-# Create service file
-sudo nano /etc/systemd/system/updatedb.service
-
-# Add:
-[Unit]
-Description=Update locate database
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/updatedb
-
-# Enable timer
-sudo systemctl enable updatedb.timer
-sudo systemctl start updatedb.timer
+# /etc/updatedb.conf
+PRUNENAMES = ".git .hg .svn .snapshots"
 ```
 
 ---
@@ -377,19 +340,26 @@ cat /etc/fstab
 
 **Optimize /etc/fstab:**
 
-For SSDs, add these options:
+For SSDs on ext4, add these options:
 
 ```bash
 # Edit fstab
 sudo nano /etc/fstab
 
-# Example optimized entry:
-UUID=xxxx-xxxx / ext4 defaults,noatime,discard 0 1
+# Example optimized ext4 entry:
+UUID=xxxx-xxxx / ext4 defaults,noatime 0 1
 
 # Options explained:
 # - noatime: Don't update access time (faster, less writes)
-# - discard: Enable TRIM (or use fstrim timer instead)
-# - relatime: Update access time only if modified (alternative to noatime)
+# - discard: Continuous TRIM (usually better to use fstrim.timer instead)
+# - relatime (kernel default): Update access time only if it is older than mtime/ctime or older than 24h
+```
+
+**BTRFS (CachyOS default):** CachyOS's installer already mounts BTRFS with `noatime` and `compress=zstd`, so there is usually nothing to add. Since kernel 6.2, BTRFS enables `discard=async` automatically on SSDs, which makes `fstrim.timer` optional/redundant. Check what is active:
+
+```bash
+# Show mount options for BTRFS mounts
+findmnt -t btrfs -o TARGET,OPTIONS
 ```
 
 **Warning:** Be careful editing `/etc/fstab`. Incorrect entries can prevent boot.
@@ -423,7 +393,13 @@ echo none | sudo tee /sys/block/nvme0n1/queue/scheduler
 
 **Set scheduler permanently:**
 
-Create `/etc/udev/rules.d/60-ioschedulers.rules`:
+**On CachyOS, check first:** `cachyos-settings` already ships `/usr/lib/udev/rules.d/60-ioschedulers.rules`. A file with the same name in `/etc/udev/rules.d/` overrides it completely, so review the shipped rules before creating your own:
+
+```bash
+cat /usr/lib/udev/rules.d/60-ioschedulers.rules
+```
+
+Create `/etc/udev/rules.d/60-ioschedulers.rules` (use `mq-deadline`, not plain `deadline`, which no longer exists on multi-queue kernels):
 
 ```bash
 # For SSDs
@@ -455,10 +431,23 @@ CPU governor controls CPU frequency scaling. See [CachyOS Configuration](../cach
 # Check current governor
 cpupower frequency-info
 
+# List available governors
+cpupower frequency-info -g
+
 # Set governor
 sudo cpupower frequency-set -g performance  # Maximum performance
-sudo cpupower frequency-set -g powersave    # Power saving
-sudo cpupower frequency-set -g ondemand     # Balanced
+sudo cpupower frequency-set -g powersave    # Power saving (dynamic scaling, not "always slow")
+```
+
+**Note:** With `intel_pstate` in active mode (i5-8250U default), only `performance` and `powersave` are available; `ondemand`/`schedutil` won't work. Fine-tune the balance with the energy performance preference instead:
+
+```bash
+# Show current and available preferences
+cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference
+cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_available_preferences
+
+# Example: balance_performance on all cores
+echo balance_performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference
 ```
 
 ---
@@ -476,7 +465,11 @@ sudo nano /etc/default/grub
 # Add to GRUB_CMDLINE_LINUX:
 # - quiet: Reduce boot messages
 # - splash: Show boot splash
-# - zswap.enabled=1: Enable ZRAM swap (if using)
+# - zswap.enabled=0: Disable zswap when using zram (CachyOS default)
+#
+# Note: zswap is a compressed cache in front of a disk swap device; it is
+# not zram. CachyOS uses zram and sets zswap.enabled=0 to avoid
+# compressing pages twice.
 
 # Update GRUB
 sudo grub-mkconfig -o /boot/grub/grub.cfg
@@ -489,6 +482,8 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 Optimize network performance for faster downloads and connections.
 
 ### DNS Optimization
+
+**Warning:** If you run the repo's [Pi-hole module](../pi-hole/README.md), switching to 1.1.1.1/8.8.8.8 bypasses Pi-hole and its ad blocking. Keep your Pi-hole as the DNS server and set upstream resolvers in Pi-hole instead.
 
 ```bash
 # Check current DNS
@@ -515,7 +510,7 @@ quit
 
 ```bash
 # Check current TCP settings
-sysctl net.ipv4.tcp_*
+sysctl -a | grep net.ipv4.tcp_
 
 # Optimize TCP (add to /etc/sysctl.d/99-sysctl.conf)
 sudo nano /etc/sysctl.d/99-sysctl.conf
@@ -525,6 +520,7 @@ net.core.rmem_max = 16777216
 net.core.wmem_max = 16777216
 net.ipv4.tcp_rmem = 4096 87380 16777216
 net.ipv4.tcp_wmem = 4096 65536 16777216
+net.core.default_qdisc = fq
 net.ipv4.tcp_congestion_control = bbr
 
 # Apply
@@ -547,12 +543,17 @@ echo 'tcp_bbr' | sudo tee -a /etc/modules-load.d/bbr.conf
 
 ### Browser Optimization
 
+Current Firefox enables WebRender and VA-API hardware video decoding by default, so no prefs are usually needed. Check what is active instead:
+
 ```bash
-# Firefox: Enable hardware acceleration
-# Edit ~/.mozilla/firefox/profile/prefs.js
-# Add:
-user_pref("layers.acceleration.force-enabled", true);
-user_pref("gfx.webrender.all", true);
+# Firefox: open about:support and check the "Graphics" section
+# - Compositing: WebRender
+# - HARDWARE_VIDEO_DECODING: available/enabled
+
+# To override a pref, put it in user.js in your profile directory
+# (prefs.js is rewritten by Firefox and edits are lost):
+# ~/.mozilla/firefox/<profile>/user.js
+user_pref("media.ffmpeg.vaapi.enabled", true);
 ```
 
 ### File Manager Optimization

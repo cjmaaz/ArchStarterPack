@@ -230,14 +230,14 @@ pacman -Qdtq | wc -l
 $ pacman -Qdtq
 python-pip
 nodejs-npm
-gcc
+python-wheel
 ```
 
 **Analysis:**
 
 - Found 3 orphaned packages
 - These were dependencies but no longer needed
-- Safe to remove ✅
+- Safe to remove after review ✅
 
 ### Understanding the Output
 
@@ -249,12 +249,19 @@ gcc
 
 ```bash
 $ pacman -Qdtq
-linux-headers
+linux-cachyos-headers
 python-setuptools
-gcc-libs
 ```
 
 **Note:** Some packages may appear as orphaned but are actually needed. Always review before removal.
+
+**Warning:** Never remove kernel headers (`linux-cachyos-*-headers`, `linux-headers`) while a DKMS driver such as `nvidia-580xx-dkms` is installed. DKMS needs them to rebuild the driver on every kernel update; without them the NVIDIA module won't build and the GPU stops working after the next kernel upgrade. Mark them as explicitly installed instead so they stop showing up as orphans:
+
+```bash
+sudo pacman -D --asexplicit linux-cachyos-headers
+```
+
+Also never remove core packages like `gcc-libs`; they are required by almost everything (pacman will refuse anyway).
 
 ---
 
@@ -312,9 +319,11 @@ pacman -Qi | awk '/^Name/ {name=$3} /^Installed Size/ {print $4$5, name}' | sort
 # Get size of a specific package
 pacman -Qi package-name | grep "Installed Size"
 
-# Get total size of orphaned packages
-pacman -Qi $(pacman -Qdtq) | grep "Installed Size" | awk '{sum+=$4} END {print sum " MiB"}'
+# Size of each orphaned package, in MiB (needs expac)
+expac -H M '%m\t%n' $(pacman -Qqdt) | sort -h
 ```
+
+**Why expac:** `pacman -Qi` prints sizes in mixed units (KiB, MiB, GiB), so summing its numbers directly gives wrong totals. `expac -H M` normalises every size to MiB.
 
 ---
 
@@ -363,8 +372,9 @@ After building AUR packages, build dependencies may remain.
 ### Find Build Dependencies
 
 ```bash
-# List packages in base-devel group
-pacman -Qg base-devel
+# base-devel is a metapackage (not a group) since 2023, so
+# `pacman -Qg base-devel` returns nothing. List its dependencies instead:
+pacman -Qi base-devel | grep Depends
 
 # Check if base-devel packages are still needed
 # (Keep these if you regularly build AUR packages)
@@ -380,7 +390,9 @@ sudo pacman -Rns $(pacman -Qdtq)
 sudo pacman -Rns gcc make cmake
 ```
 
-**Important:** If you regularly build AUR packages, keep `base-devel` group installed.
+**Note:** Removing `gcc` or `make` is blocked while `base-devel` is installed, because the metapackage depends on them. Remove `base-devel` first if you really want them gone.
+
+**Important:** If you regularly build AUR packages, keep the `base-devel` metapackage installed. DKMS drivers like `nvidia-580xx-dkms` also need `gcc`/`make` to rebuild on kernel updates.
 
 ---
 
@@ -421,7 +433,7 @@ flatpak uninstall runtime-name
 flatpak uninstall app-id
 
 # Example:
-flatpak uninstall org.zen.browser
+flatpak uninstall app.zen_browser.zen
 
 # Remove application and its data
 flatpak uninstall --delete-data app-id
@@ -452,7 +464,7 @@ The script will:
 
 - List orphaned packages
 - Show package sizes
-- Ask for confirmation before removal
+- Ask for confirmation before removal (pass `--yes` to skip the prompt)
 - Provide dry-run mode
 
 ---
@@ -535,7 +547,7 @@ cd ~/package-backups
 
 # Backup package lists
 pacman -Qqe > pacman-packages-$(date +%Y%m%d).txt
-paru -Qqe > aur-packages-$(date +%Y%m%d).txt
+pacman -Qqem > aur-packages-$(date +%Y%m%d).txt
 flatpak list > flatpak-apps-$(date +%Y%m%d).txt
 
 echo "Backups created in ~/package-backups/"
@@ -648,7 +660,10 @@ error: failed to commit transaction (conflicting files)
 **Solution:**
 
 - Reinstall the package: `sudo pacman -S package-name`
-- Or restore from backup: `sudo pacman -S - < installed-packages-backup.txt`
+- Or restore from backup using split lists (a mixed list fails on AUR entries, since pacman can't find them):
+  - Repo packages: `sudo pacman -S --needed - < pkglist-native.txt`
+  - AUR packages: `paru -S --needed - < pkglist-foreign.txt`
+  - Generate these lists with [`save-package-list.sh`](../linux-packages/scripts/save-package-list.sh); see [Installed Packages & Recommendations](../linux-packages/PACKAGES.md)
 - Check logs: `journalctl -p err -b`
 
 ### "Can't find package in AUR"
