@@ -101,7 +101,7 @@ Snapshot of 155 top-level packages, grouped by purpose. Versions are in [`instal
 
 ## Recommended Additions
 
-Check first with `pacman -Q <pkg>`; several of these may already be present as dependencies of `cachyos-gaming-applications` or CachyOS meta packages. `--needed` skips anything already installed.
+Check first with `pacman -Q <pkg>`; several of these may already be present as dependencies of `cachyos-gaming-applications` or CachyOS meta packages. `--needed` skips anything already installed. How to put these tools to use (GPU monitoring, GameMode/MangoHud, pacman QOL settings) is covered in [QOL & Performance Tips](../system-optimization/QOL_AND_PERFORMANCE_TIPS.md).
 
 ### Video acceleration & GPU tooling
 

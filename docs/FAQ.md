@@ -98,6 +98,12 @@ The configurations optimize power management but don't perform miracles. Battery
 
 ---
 
+### Q: Where can I find quick performance and quality-of-life tweaks?
+
+**A:** [QOL & Performance Tips](../system-optimization/QOL_AND_PERFORMANCE_TIPS.md) collects them in one place: BTRFS copy-on-write and constant writes, checking GPU usage, taming `steamwebhelper`, gaming tweaks, KDE, browser and pacman settings, and common myths to avoid.
+
+---
+
 ### Q: Will performance mode make my laptop overheat?
 
 **A:** No, the configurations include thermal management via `thermald`. Your laptop's BIOS fan control will automatically increase cooling when needed. We've tested under heavy load without thermal issues.
@@ -575,7 +581,7 @@ Apply: `sudo sysctl --system`
 3. **Reduce desktop animations** (GNOME/KDE/XFCE)
 4. **Enable host CPU passthrough** in virt-manager
 
-**Learn more:** [`../vm/docs/performance.md`](../vm/docs/performance.md), [`../vm/docs/video-display.md`](../vm/docs/video-display.md)
+**Learn more:** [`../vm/docs/performance.md`](../vm/docs/performance.md), [`../vm/docs/video-display.md`](../vm/docs/video-display.md). On a BTRFS host, slow disk I/O inside the VM is often copy-on-write fragmentation of the image; see [VM Performance → Disk Images on a BTRFS Host](../vm/docs/performance.md#disk-images-on-a-btrfs-host).
 
 ---
 

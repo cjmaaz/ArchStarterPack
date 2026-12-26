@@ -113,6 +113,8 @@ Before using this module, you should have:
 - NVIDIA monitoring and persistence
 - Intel VA-API hardware video decoding in Brave on Wayland
 
+More general quick wins (BTRFS write behaviour, GPU usage checks, `steamwebhelper`, KDE, pacman) are in [QOL & Performance Tips](../system-optimization/QOL_AND_PERFORMANCE_TIPS.md).
+
 ### 6. Optional Extensions
 
 **Optional Features** → [`optional_extract.md`](optional_extract.md)

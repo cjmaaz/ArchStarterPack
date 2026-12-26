@@ -883,3 +883,4 @@ crontab -e
   - [Cache Cleanup](CACHE_CLEANUP.md)
   - [Memory Optimization](MEMORY_OPTIMIZATION.md)
   - [Speed Optimization](SPEED_OPTIMIZATION.md)
+  - [QOL & Performance Tips](QOL_AND_PERFORMANCE_TIPS.md)

@@ -846,3 +846,4 @@ Typical space freed:
 - After cleaning caches, remove unused packages: [Package Cleanup Guide](PACKAGE_CLEANUP.md)
 - Optimize memory: [Memory Optimization Guide](MEMORY_OPTIMIZATION.md)
 - Automate cleanup: [Maintenance Scripts Guide](MAINTENANCE_SCRIPTS.md)
+- Quick wins & QOL tweaks: [QOL & Performance Tips](QOL_AND_PERFORMANCE_TIPS.md)

@@ -410,7 +410,7 @@ prime-run your-application
 sudo systemctl enable --now nvidia-persistenced
 ```
 
-Don't set `__GLX_VENDOR_LIBRARY_NAME=nvidia` in `/etc/environment`: it forces every app onto NVIDIA and breaks Optimus. Use `prime-run` per app instead. See [GPU & Gaming Cheatsheet](../cachy_os_config/GPU_GAMING_CHEATSHEET.md).
+Don't set `__GLX_VENDOR_LIBRARY_NAME=nvidia` in `/etc/environment`: it forces every app onto NVIDIA and breaks Optimus. Use `prime-run` per app instead. See [GPU & Gaming Cheatsheet](../cachy_os_config/GPU_GAMING_CHEATSHEET.md). To find apps sitting on the dGPU (e.g. `steamwebhelper`), see [QOL Tips → GPU Usage](../system-optimization/QOL_AND_PERFORMANCE_TIPS.md#3-gpu-usage--hybrid-graphics).
 
 ---
 
@@ -635,12 +635,14 @@ htop  # If installed
 **Solution:**
 
 ```bash
-# Disable KDE indexing
-balooctl disable
+# Disable KDE indexing (Plasma 6; use balooctl on Plasma 5)
+balooctl6 disable
 
 # Kill problematic process
 kill <PID>
 ```
+
+Gentler Baloo options and other background-load fixes: [QOL Tips → KDE Plasma Desktop](../system-optimization/QOL_AND_PERFORMANCE_TIPS.md#9-kde-plasma-desktop).
 
 ---
 

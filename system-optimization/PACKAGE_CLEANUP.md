@@ -725,3 +725,4 @@ pacman -Qqe > packages-backup.txt
 - After cleaning packages, clean caches: [Cache Cleanup Guide](CACHE_CLEANUP.md)
 - Optimize memory: [Memory Optimization Guide](MEMORY_OPTIMIZATION.md)
 - Automate cleanup: [Maintenance Scripts Guide](MAINTENANCE_SCRIPTS.md)
+- Quick wins & QOL tweaks: [QOL & Performance Tips](QOL_AND_PERFORMANCE_TIPS.md)

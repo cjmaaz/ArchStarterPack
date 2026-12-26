@@ -12,6 +12,7 @@ Quick, copy-paste reference for running games on the NVIDIA dGPU, keeping the br
 - [ASUS X507UF Performance & Power Guide](asus_x_507_uf_readme.md) — TLP, governors, NVIDIA power settings
 - [GRUB Parameters](GRUB_PARAMETERS.md) — kernel flags used on this machine
 - [Installed Packages & Recommendations](../linux-packages/PACKAGES.md) — what is installed and what to add
+- [QOL & Performance Tips](../system-optimization/QOL_AND_PERFORMANCE_TIPS.md) — why BTRFS is slow with constant writes, finding GPU hogs, taming `steamwebhelper`, more gaming tweaks
 
 ---
 
@@ -70,7 +71,7 @@ prime-run gamemoderun mangohud %command% -mm_pool_size 1024 -nointro
 
 ### Steam UI VRAM fix
 
-Open **Steam → Settings → Interface** and turn **off** _"Enable GPU accelerated rendering in web views"_. This stops the Steam client from holding ~370 MiB of NVIDIA VRAM at idle. On GPUs with 4 GB+ VRAM this matters less; leave it on if the Steam UI feels sluggish.
+Open **Steam → Settings → Interface** and turn **off** _"Enable GPU accelerated rendering in web views"_. This stops the Steam client from holding ~370 MiB of NVIDIA VRAM at idle. More Steam client tweaks (Low Performance Mode, `-silent`, not launching Steam itself with `prime-run`): [QOL Tips → Steam & steamwebhelper](../system-optimization/QOL_AND_PERFORMANCE_TIPS.md#4-steam--steamwebhelper). On GPUs with 4 GB+ VRAM this matters less; leave it on if the Steam UI feels sluggish.
 
 ---
 
@@ -126,7 +127,7 @@ chattr +C ~/.local/share/Steam/steamapps/shadercache
 lsattr -d ~/.local/share/Steam/steamapps/shadercache   # should show the 'C' flag
 ```
 
-`+C` disables compression and checksums for those files, which is fine for a disposable cache. Do not set it on directories holding data you care about.
+`+C` disables compression and checksums for those files, which is fine for a disposable cache. Do not set it on directories holding data you care about. Why CoW hurts constantly rewritten files, and other folders worth flagging: [QOL Tips → BTRFS & Storage](../system-optimization/QOL_AND_PERFORMANCE_TIPS.md#2-btrfs--storage).
 
 > **Other systems:** Only BTRFS needs this. On ext4 or XFS skip `chattr +C` — check your filesystem with `findmnt -no FSTYPE ~`.
 

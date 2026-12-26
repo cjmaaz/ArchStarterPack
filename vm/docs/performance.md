@@ -454,6 +454,21 @@ ps aux | grep spice-vdagent
 
 ---
 
+## Disk Images on a BTRFS Host
+
+VM disk images get constant small random writes. On a BTRFS host, copy-on-write fragments them over time, so disk I/O inside the guest gets steadily slower. Before creating VMs, turn off CoW on the image folder (this only affects files created afterwards):
+
+```bash
+sudo chattr +C /var/lib/libvirt/images
+lsattr -d /var/lib/libvirt/images   # shows 'C'
+```
+
+Also use the **VirtIO** disk bus in virt-manager (instead of SATA/IDE) for lower overhead. Why this happens, and the trade-offs: [QOL Tips → BTRFS & Storage](../../system-optimization/QOL_AND_PERFORMANCE_TIPS.md#2-btrfs--storage).
+
+> **Other systems:** On an ext4 or XFS host, skip the `chattr` step.
+
+---
+
 ## Why the VM Felt Slow Before (Root Cause Summary)
 
 The VM was not slow because of:

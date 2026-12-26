@@ -598,6 +598,7 @@ Complete guide for optimizing, cleaning, and maintaining CachyOS/Arch-based syst
 - **[Memory Optimization Guide](system-optimization/MEMORY_OPTIMIZATION.md)** - Optimize memory usage and swap configuration
 - **[Speed Optimization Guide](system-optimization/SPEED_OPTIMIZATION.md)** - Improve boot time and system performance
 - **[Maintenance Scripts Guide](system-optimization/MAINTENANCE_SCRIPTS.md)** - Automate maintenance tasks
+- **[QOL & Performance Tips](system-optimization/QOL_AND_PERFORMANCE_TIPS.md)** - BTRFS copy-on-write, GPU usage, steamwebhelper, gaming, KDE and pacman quick wins
 
 #### Features
 
@@ -871,6 +872,7 @@ ArchStarterPack/
 │   ├── MEMORY_OPTIMIZATION.md          # Memory optimization guide
 │   ├── SPEED_OPTIMIZATION.md           # Speed optimization guide
 │   ├── MAINTENANCE_SCRIPTS.md          # Maintenance scripts guide
+│   ├── QOL_AND_PERFORMANCE_TIPS.md     # Quick wins: BTRFS, GPU, Steam, KDE, pacman
 │   └── scripts/
 │       ├── check-optimization.sh       # System health check script
 │       ├── cleanup-packages.sh         # Package cleanup script

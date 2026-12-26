@@ -66,6 +66,7 @@ flowchart TD
     Need -->|Speed up system| SpeedOpt[Speed Optimization<br/>SPEED_OPTIMIZATION.md]
     Need -->|Automate maintenance| Maintenance[Maintenance Scripts<br/>MAINTENANCE_SCRIPTS.md]
     Need -->|Check system health| CheckHealth[Run check-optimization.sh]
+    Need -->|Quick wins & QOL tweaks| Tips[QOL & Performance Tips<br/>QOL_AND_PERFORMANCE_TIPS.md]
 
     PackageCleanup --> End([Optimized System])
     CacheCleanup --> End
@@ -73,6 +74,7 @@ flowchart TD
     SpeedOpt --> End
     Maintenance --> End
     CheckHealth --> End
+    Tips --> End
 
     style Start fill:#e1f5ff
     style End fill:#c8e6c9
@@ -81,6 +83,7 @@ flowchart TD
     style MemoryOpt fill:#9c27b0,color:#fff
     style SpeedOpt fill:#4caf50,color:#fff
     style Maintenance fill:#00bcd4,color:#fff
+    style Tips fill:#e91e63,color:#fff
 ```
 
 ---
@@ -399,6 +402,19 @@ curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/syst
 # Check system health
 ./scripts/check-optimization.sh
 ```
+
+### 6. [QOL & Performance Tips](QOL_AND_PERFORMANCE_TIPS.md)
+
+**What it does:** Collects small, high-value tweaks from this repo and the wider Arch/CachyOS community in one place.
+
+**Covers:**
+
+- **BTRFS:** why constantly rewritten files (VM images, shader caches, databases) are slow under copy-on-write, and how `chattr +C` fixes it
+- **GPU:** checking which processes use the GPU (`nvtop`, `nvidia-smi`, `fuser`), whether the dGPU sleeps, hardware video decoding
+- **Steam:** taming `steamwebhelper` (VRAM, RAM, startup) and gaming tweaks (GameMode, MangoHud, FPS caps, shader caches)
+- **Desktop & apps:** KDE Baloo, animations, browser memory saver, Electron on Wayland
+- **Pacman & updates:** parallel downloads, mirror ranking, `paccache.timer`, `pacdiff`, snapshots before updates
+- **Myths to avoid:** `drop_caches`, low swappiness with zram, `mitigations=off`, `pacman -Scc`
 
 ---
 
@@ -764,6 +780,7 @@ All scripts are located in the `scripts/` directory:
 - **[Memory Optimization](MEMORY_OPTIMIZATION.md)** - Memory tuning guide
 - **[Speed Optimization](SPEED_OPTIMIZATION.md)** - Performance tuning
 - **[Maintenance Scripts](MAINTENANCE_SCRIPTS.md)** - Automation guide
+- **[QOL & Performance Tips](QOL_AND_PERFORMANCE_TIPS.md)** - BTRFS, GPU, Steam, desktop and pacman quick wins
 
 ---
 

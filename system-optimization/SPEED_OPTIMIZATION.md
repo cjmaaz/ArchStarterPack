@@ -772,3 +772,4 @@ cpupower frequency-info
 - Optimize memory: [Memory Optimization Guide](MEMORY_OPTIMIZATION.md)
 - Clean caches: [Cache Cleanup Guide](CACHE_CLEANUP.md)
 - Power management: [CachyOS Configuration](../cachy_os_config/asus_x_507_uf_readme.md)
+- Quick wins & QOL tweaks: [QOL & Performance Tips](QOL_AND_PERFORMANCE_TIPS.md)

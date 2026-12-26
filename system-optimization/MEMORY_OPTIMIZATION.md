@@ -858,3 +858,4 @@ watch -n 2 free -h
 - Optimize system speed: [Speed Optimization Guide](SPEED_OPTIMIZATION.md)
 - Clean caches: [Cache Cleanup Guide](CACHE_CLEANUP.md)
 - Automate maintenance: [Maintenance Scripts Guide](MAINTENANCE_SCRIPTS.md)
+- Quick wins & QOL tweaks: [QOL & Performance Tips](QOL_AND_PERFORMANCE_TIPS.md)
