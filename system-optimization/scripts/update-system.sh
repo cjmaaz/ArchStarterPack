@@ -47,7 +47,7 @@ done
 # Run privileged commands via sudo when started as a user, and user commands
 # (paru refuses to run as root) via sudo -u when started with sudo.
 as_root() { if [ "$EUID" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
-REAL_USER="${SUDO_USER:-$USER}"
+REAL_USER="${SUDO_USER:-$(id -un)}"
 as_user() {
     if [ "$EUID" -ne 0 ]; then "$@"
     elif [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then sudo -u "$SUDO_USER" "$@"
@@ -60,7 +60,13 @@ echo -e "${BLUE}=== System Update ===${NC}"
 if [ "$DRY_RUN" = true ]; then
     echo -e "${GREEN}Official repo updates:${NC}"
     if command -v checkupdates >/dev/null 2>&1; then
-        checkupdates || echo "  None (or mirrors unreachable)"
+        rc=0
+        checkupdates || rc=$?
+        case "$rc" in
+            0) ;;
+            2) echo "  No updates available" ;;
+            *) echo -e "${YELLOW}  checkupdates failed (exit $rc); it needs 'fakeroot' (sudo pacman -S base-devel) and reachable mirrors${NC}" ;;
+        esac
     else
         echo "  Install pacman-contrib for 'checkupdates' (safe update check without -Sy)"
     fi

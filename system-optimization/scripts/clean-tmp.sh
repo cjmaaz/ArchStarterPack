@@ -71,11 +71,11 @@ stale -print 2>/dev/null | head -50 | sed 's/^/  - /'
 echo ""
 
 if [ "$DRY_RUN" = true ]; then
-    echo -e "${YELLOW}DRY-RUN: would remove ${COUNT} entr(y/ies)${NC}"
+    echo -e "${YELLOW}DRY-RUN: would remove ${COUNT} entries${NC}"
     exit 0
 fi
 
-if ! confirm "Remove these ${COUNT} entr(y/ies)?"; then
+if ! confirm "Remove these ${COUNT} entries?"; then
     echo "Skipped."
     exit 0
 fi

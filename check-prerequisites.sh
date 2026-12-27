@@ -339,5 +339,5 @@ fi
 
 echo ""
 echo "For detailed system diagnostics, run:"
-echo "  ./cachy_os_config/diagnostics.sh"
+echo "  bash cachy_os_config/diagnostics.sh"
 echo ""

@@ -61,11 +61,11 @@ echo ""
 # Package Information
 echo -e "${GREEN}Packages:${NC}"
 if command -v pacman &> /dev/null; then
-    ORPHANED=$(pacman -Qdtq 2>/dev/null | wc -l || echo "0")
+    ORPHANED=$({ pacman -Qdtq 2>/dev/null || true; } | wc -l)
     echo "  Orphaned packages: ${ORPHANED}"
 
     if command -v checkupdates &> /dev/null; then
-        OUTDATED=$(checkupdates 2>/dev/null | wc -l || echo "0")
+        OUTDATED=$({ checkupdates 2>/dev/null || true; } | wc -l)
         echo "  Available updates: ${OUTDATED}"
     else
         echo "  Available updates: install pacman-contrib for 'checkupdates'"
@@ -85,7 +85,7 @@ echo ""
 # Service Status
 echo -e "${GREEN}Service Status:${NC}"
 if command -v systemctl &> /dev/null; then
-    FAILED=$(systemctl --failed --no-legend 2>/dev/null | wc -l || echo "0")
+    FAILED=$({ systemctl --failed --no-legend 2>/dev/null || true; } | wc -l)
     if [ "$FAILED" -gt 0 ]; then
         echo -e "  ${RED}Failed services: ${FAILED}${NC}"
         systemctl --failed --no-legend 2>/dev/null | head -5 | awk '{printf "    - %s\n", $1}'

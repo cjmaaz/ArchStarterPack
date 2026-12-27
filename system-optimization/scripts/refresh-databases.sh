@@ -36,15 +36,15 @@ for arg in "$@"; do
     esac
 done
 
+if [ "$DRY_RUN" = false ] && [ "$EUID" -ne 0 ]; then
+    echo -e "${YELLOW}Root needed; re-running with sudo...${NC}"
+    exec sudo bash "$0" "$@"
+fi
+
 echo -e "${BLUE}=== Database Refresh ===${NC}"
 if [ "$DRY_RUN" = true ]; then
     echo -e "${YELLOW}DRY-RUN: would run 'pacman -Fy' and 'updatedb'${NC}"
     exit 0
-fi
-
-if [ "$EUID" -ne 0 ]; then
-    echo -e "${YELLOW}Root needed; re-running with sudo...${NC}"
-    exec sudo bash "$0" "$@"
 fi
 
 pacman -Fy && echo -e "${GREEN}✓ pacman file database refreshed (search with: pacman -F <file>)${NC}"
