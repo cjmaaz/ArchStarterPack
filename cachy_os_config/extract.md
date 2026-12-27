@@ -161,44 +161,23 @@ This toolkit provides comprehensive diagnostic tools to gather system informatio
 
 # 🚀 Quick Start
 
-Make the script executable and run it:
-
-```bash
-chmod +x diagnostics.sh
-./diagnostics.sh              # Normal mode
-./diagnostics.sh --redact     # Redact personal information
-```
-
-OR run directly from URL without downloading:
-
-**For Bash/Zsh:**
+**Copy-paste (works in bash, zsh and fish; no clone needed):**
 
 ```bash
 # Normal mode
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh -o /tmp/diagnostics.sh && bash /tmp/diagnostics.sh
 
-# With redaction
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh) --redact
+# With redaction (masks IPs, MACs, serials, hostnames; use this before sharing)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh -o /tmp/diagnostics.sh && bash /tmp/diagnostics.sh --redact
 ```
 
-**For Fish shell:**
+Run it as your normal user; it asks for your sudo password for the few commands that need root. All scripts in the repo: [SCRIPTS.md](../SCRIPTS.md).
 
-```fish
-# Normal mode
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh | bash
-
-# With redaction
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh | bash -s -- --redact
-```
-
-**Universal method (works in any shell):**
+**From a clone:**
 
 ```bash
-# Normal mode
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh | bash
-
-# With redaction
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh | bash -s -- --redact
+bash cachy_os_config/diagnostics.sh              # Normal mode
+bash cachy_os_config/diagnostics.sh --redact     # Redact personal information
 ```
 
 ---

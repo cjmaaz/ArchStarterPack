@@ -456,9 +456,14 @@ flatpak uninstall --unused
 Use the provided script for safer, interactive cleanup:
 
 ```bash
-# Run interactive cleanup script
-./scripts/cleanup-packages.sh
+# Preview orphaned packages
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/remove-orphans.sh -o /tmp/remove-orphans.sh && bash /tmp/remove-orphans.sh --dry-run
+
+# Remove them (pacman shows the list and asks)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/remove-orphans.sh -o /tmp/remove-orphans.sh && bash /tmp/remove-orphans.sh
 ```
+
+Works in bash, zsh and fish; run it without `sudo` (it asks for sudo itself). From a clone: `bash system-optimization/scripts/remove-orphans.sh`. More: [Maintenance Scripts → remove-orphans.sh](MAINTENANCE_SCRIPTS.md#remove-orphanssh).
 
 The script will:
 

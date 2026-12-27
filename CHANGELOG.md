@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Networking module** (`networking/`) with Steam Link streaming guide, and **Keyboards** (`keyboards/via-webhid.md`)
 - `check-prerequisites.sh` checks for linux-packages, system-optimization, networking, android and vm modules, and reports the active power manager
 - Markdown link check and shellcheck in CI (`.github/workflows/lint.yml`)
+- **Copy-paste script runner docs** (`SCRIPTS.md`) - one `curl ... -o /tmp/x.sh && bash /tmp/x.sh` line per script that works in bash, zsh and fish
+- **Single-purpose maintenance scripts** - `clean-pacman-cache.sh`, `clean-paru-cache.sh`, `clean-flatpak.sh`, `clean-journal.sh`, `clean-tmp.sh`, `remove-orphans.sh` (replaces `cleanup-packages.sh`), `update-system.sh`, `refresh-databases.sh`; `cleanup-cache.sh` and `system-maintenance.sh` now just run them in order with per-step confirmation, `--only`/`--skip`, and download missing steps when run outside a clone
 - **QOL & Performance Tips** (`system-optimization/QOL_AND_PERFORMANCE_TIPS.md`) - BTRFS copy-on-write and constant writes, GPU usage checks, `steamwebhelper`/Steam client tweaks, gaming, KDE, browser, pacman QOL and myths to avoid; linked from related guides
 - **GPU, Gaming & Video Acceleration Cheat Sheet** (`cachy_os_config/GPU_GAMING_CHEATSHEET.md`) - `prime-run` launch options, Proton/shader cache cleanup, BTRFS CoW tuning, NVIDIA monitoring, Intel VA-API in Brave on Wayland
 - **Installed package list** (`linux-packages/package-lists/`) with `save-package-list.sh` to regenerate it, and `linux-packages/PACKAGES.md` with a categorized inventory, restore commands, and recommended additions/removals for the X507UF
@@ -72,6 +74,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GRUB: `i915.enable_guc=3` → `2` (GuC submission unsupported on Kaby Lake), removed installer-only `nvme_load=YES`, clarified that RTD3 power management does nothing on Maxwell
 - NVIDIA install advice now uses the legacy `nvidia-580xx` branch required by the MX130
 - `check-prerequisites.sh` exited after the first check (`set -e` with `((count++))`)
+- `diagnostics.sh` silently dropped kernel-module and NVIDIA log output from the log file (`|| true | tee` precedence) and ran `dmesg` without the needed `sudo`
+- `drm-power-diagnostics.sh` crashed outside a graphical session (unset `XDG_SESSION_*`/`DISPLAY` under `set -u`)
+- `check-optimization.sh` misreported memory percentages, read `~/.cache/paru` of root under sudo, and counted updates from a stale database (`pacman -Qu` → `checkupdates`)
+- `save-package-list.sh` and `check-prerequisites.sh` now work when downloaded on their own (outside a clone)
+- Script docs used `bash <(curl ...)` (not supported by fish) and `curl ... | bash` (breaks prompts)
 - Cleanup scripts: no longer wipe `/tmp` session sockets, no longer run `paru` as root, prompt before removing orphans (`--yes` to skip), use `paccache` to keep 2 cached versions
 - Docs: `pacman -Sc` does not keep 2 versions and its documented "dry run" deleted the cache; zswap/zram confusion; BTRFS swapfile steps; Flatpak IDs/flags; VIA `uaccess` rule ordering; Pi-hole v6 commands
 - Removed 17 links to non-existent `*-solutions.md` files; fixed duplicate exercise numbering in `intermediate.md`

@@ -351,57 +351,25 @@ sudo fstrim -av
 - **Logging and reporting:** Track maintenance activities
 - **Integration with existing scripts:** Work with your setup
 
-**Quick Start:**
-
-**Run directly from GitHub:**
-
-**For Bash/Zsh:**
+**Quick Start (copy-paste in bash, zsh or fish; run without `sudo`):**
 
 ```bash
-# Check system health (no sudo needed)
-bash <(curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
+# Check system health (read-only)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh -o /tmp/check-optimization.sh && bash /tmp/check-optimization.sh
 
-# Run comprehensive maintenance (requires sudo): download, then run
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
+# Preview full maintenance
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh -o /tmp/system-maintenance.sh && bash /tmp/system-maintenance.sh --dry-run
+
+# Full maintenance (every step asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh -o /tmp/system-maintenance.sh && bash /tmp/system-maintenance.sh
 ```
 
 **Real-world example:**
 
-**Manual maintenance:**
+- **Manual maintenance:** remembering a dozen commands every week, easy to forget or get wrong
+- **Scripts:** one line, the same safe steps every time, each change previewed and confirmed ✅
 
-- Run commands manually each week
-- Easy to forget
-- Time-consuming
-- Inconsistent
-
-**Automated maintenance:**
-
-- Scripts run automatically
-- Never forgotten
-- Saves time
-- Consistent ✅
-
-**For Fish shell / universal method (works in any shell):**
-
-Download the script first, then run it. Piping into `bash` (`curl ... | bash`) breaks the scripts' interactive prompts and runs them without `sudo`.
-
-```bash
-# Check system health (no sudo needed)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
-
-# Run comprehensive maintenance (requires sudo)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
-```
-
-**Or run from local directory:**
-
-```bash
-# Run comprehensive maintenance
-./scripts/system-maintenance.sh
-
-# Check system health
-./scripts/check-optimization.sh
-```
+All scripts with their own copy-paste commands: [Maintenance Scripts guide](MAINTENANCE_SCRIPTS.md#available-scripts) and [SCRIPTS.md](../SCRIPTS.md).
 
 ### 6. [QOL & Performance Tips](QOL_AND_PERFORMANCE_TIPS.md)
 
@@ -424,7 +392,7 @@ curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/syst
 sequenceDiagram
     participant User
     participant CheckScript as check-optimization.sh
-    participant CleanupScript as cleanup-packages.sh
+    participant CleanupScript as remove-orphans.sh
     participant CacheScript as cleanup-cache.sh
     participant MaintenanceScript as system-maintenance.sh
 
@@ -608,22 +576,14 @@ This optimization guide works alongside other modules in this repository:
 
 ### Check System Health
 
-**Run from local directory:**
+**Copy-paste (bash, zsh, fish):**
 
 ```bash
-# Run health check script
-./scripts/check-optimization.sh
+# Read-only health report
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh -o /tmp/check-optimization.sh && bash /tmp/check-optimization.sh
 ```
 
-**Run directly from GitHub (no download needed):**
-
-```bash
-# For Bash/Zsh
-bash <(curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
-
-# For Fish shell / universal method (works in any shell)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
-```
+From a clone: `bash scripts/check-optimization.sh`
 
 **Or manually check:**
 
@@ -636,35 +596,28 @@ du -sh /var/cache/pacman/pkg/  # Cache size
 
 ### Common Optimization Tasks
 
-**Using scripts (recommended):**
+**Using scripts (recommended; copy-paste in bash, zsh or fish, without `sudo`):**
 
-**For Bash/Zsh:**
-
-```bash
-# Run scripts directly from GitHub
-
-# 1. Check system health (no sudo needed)
-bash <(curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
-```
-
-Scripts 2-4 need `sudo`, which can't read a `<(...)` process substitution, so download them first as shown below.
-
-**For Fish shell / universal method (works in any shell):**
-
-Download each script, then run it. Piping into `bash` breaks interactive prompts and omits `sudo`.
+Each script does one job, previews it, and asks first. Add `--dry-run` to any of them to only preview.
 
 ```bash
-# 1. Check system health (no sudo needed)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
+# 1. Check system health (read-only)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh -o /tmp/check-optimization.sh && bash /tmp/check-optimization.sh
 
-# 2. Clean orphaned packages (interactive, requires sudo)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh && sudo bash ./cleanup-packages.sh
+# 2. Remove orphaned packages
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/remove-orphans.sh -o /tmp/remove-orphans.sh && bash /tmp/remove-orphans.sh
 
-# 3. Clean all caches (requires sudo)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh && sudo bash ./cleanup-cache.sh
+# 3. Clean all caches (pacman, paru, Flatpak, journal, /tmp; each asks)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh -o /tmp/cleanup-cache.sh && bash /tmp/cleanup-cache.sh
 
-# 4. Full system maintenance (requires sudo)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
+# 3a. ...or just one of them, e.g. the pacman cache
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-pacman-cache.sh -o /tmp/clean-pacman-cache.sh && bash /tmp/clean-pacman-cache.sh
+
+# 4. Update pacman, AUR and Flatpak
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/update-system.sh -o /tmp/update-system.sh && bash /tmp/update-system.sh
+
+# 5. Or all of the above in order
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh -o /tmp/system-maintenance.sh && bash /tmp/system-maintenance.sh
 ```
 
 **Manual commands:**
@@ -694,21 +647,28 @@ sudo fstrim -av
 
 ## Scripts Overview
 
-All scripts are located in the `scripts/` directory:
+All scripts are in [`scripts/`](scripts/). Single-purpose scripts do one job each; the two all-in-one scripts just run them in order.
 
-| Script                  | Purpose                  | Safety                               |
-| ----------------------- | ------------------------ | ------------------------------------ |
-| `check-optimization.sh` | System health check      | Read-only, safe                      |
-| `cleanup-packages.sh`   | Remove orphaned packages | Interactive, confirms before removal |
-| `cleanup-cache.sh`      | Clean all caches         | Shows what will be removed           |
-| `system-maintenance.sh` | Full system maintenance  | Comprehensive, includes updates      |
+| Script | Purpose | Safety |
+| ------ | ------- | ------ |
+| `check-optimization.sh` | System health check | Read-only |
+| `clean-pacman-cache.sh` | Old cached package versions | Previews, asks |
+| `clean-paru-cache.sh` | AUR build clones | Previews, asks; never root |
+| `clean-flatpak.sh` | Unused Flatpak runtimes | Flatpak lists and asks |
+| `clean-journal.sh` | Old journal logs | Shows size, asks |
+| `clean-tmp.sh` | Stale `/tmp` entries | Lists, asks |
+| `remove-orphans.sh` | Orphaned packages | Backup + pacman asks |
+| `update-system.sh` | pacman, AUR, Flatpak updates | pacman/paru ask; no unattended upgrades |
+| `refresh-databases.sh` | `pacman -Fy`, `updatedb` | Indexes only |
+| `cleanup-cache.sh` | All five `clean-*` scripts | Each step asks |
+| `system-maintenance.sh` | Update → orphans → caches → databases → report | Each step asks |
 
-**All scripts include:**
+**All scripts:**
 
-- Dry-run modes where applicable
-- Confirmation prompts for destructive operations
-- Clear output and progress indicators
-- Error handling
+- Run in bash, zsh and fish with the same copy-paste line ([SCRIPTS.md](../SCRIPTS.md))
+- Accept `--help`; the ones that change things accept `--dry-run` and `--yes`
+- Ask for sudo only for the steps that need root
+- Treat a prompt with no terminal (cron/timer) as "no"
 
 ---
 

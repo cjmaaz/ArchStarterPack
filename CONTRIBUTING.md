@@ -43,16 +43,18 @@ We are committed to providing a welcoming and inspiring community for all. Pleas
 
 ### Reporting Bugs
 
+**Adding or changing a script:** keep it to one job, support `--help`, `--dry-run` and `--yes` if it changes anything, ask before changing things, elevate with `sudo` only where needed, and refuse to run when piped (`curl | bash`). Add its copy-paste command to [SCRIPTS.md](SCRIPTS.md).
+
 **Before submitting a bug report:**
 - Check the [FAQ](docs/FAQ.md) and [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
 - Search existing [GitHub Issues](https://github.com/cjmaaz/ArchStarterPack/issues)
-- Run the diagnostics script (shows commands and output): `./cachy_os_config/diagnostics.sh`
+- Run the diagnostics script (shows commands and output): see [SCRIPTS.md → Hardware diagnostics](SCRIPTS.md#hardware-diagnostics--diagnosticssh) for the copy-paste command
 
 **When submitting a bug report, include:**
 - Clear, descriptive title
 - Step-by-step reproduction steps
 - Expected vs. actual behavior
-- System information (output of `./check-prerequisites.sh`)
+- System information (output of `bash check-prerequisites.sh`, or the [copy-paste version](SCRIPTS.md#prerequisites-check--check-prerequisitessh))
 - Relevant log files or error messages
 - Screenshots if applicable
 

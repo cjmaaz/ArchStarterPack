@@ -882,12 +882,14 @@ If your issue isn't covered here:
 
 1. **Run diagnostics (shows commands and output):**
 
-   ```bash
-   # Full system diagnostics
-   ./cachy_os_config/diagnostics.sh --redact          # Redacts IPs, MACs, hostnames, serials
+   Copy-paste in bash, zsh or fish (no clone needed):
 
-   # DRM/display, power management, USB issues (creates directory with multiple files)
-   ./cachy_os_config/drm-power-diagnostics.sh --redact
+   ```bash
+   # Full system diagnostics (redacts IPs, MACs, hostnames, serials)
+   curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh -o /tmp/diagnostics.sh && bash /tmp/diagnostics.sh --redact
+
+   # DRM/display, power management, USB (creates a folder with several files)
+   curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh -o /tmp/drm-power-diagnostics.sh && bash /tmp/drm-power-diagnostics.sh --redact
    ```
 
    **Use `--redact` flag to automatically mask personal information before sharing.**
@@ -907,7 +909,7 @@ If your issue isn't covered here:
    - Problem description
    - Steps to reproduce
    - Diagnostic output
-   - System info from `./check-prerequisites.sh`
+   - System info from the [prerequisites check](../SCRIPTS.md#prerequisites-check--check-prerequisitessh)
 
 5. **Community resources:**
    - [Arch Forums](https://bbs.archlinux.org/)

@@ -81,44 +81,23 @@ It's particularly useful for troubleshooting external monitor issues, USB hub po
 
 ## Quick Start
 
-### Run locally:
-
-```bash
-chmod +x drm-power-diagnostics.sh
-./drm-power-diagnostics.sh              # Normal mode
-./drm-power-diagnostics.sh --redact     # Redact personal information
-```
-
-### Run directly from URL:
-
-**For Bash/Zsh:**
+**Copy-paste (works in bash, zsh and fish; no clone needed):**
 
 ```bash
 # Normal mode
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh -o /tmp/drm-power-diagnostics.sh && bash /tmp/drm-power-diagnostics.sh
 
-# With redaction
-bash <(curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh) --redact
+# With redaction (masks IPs, MACs, serials, hostnames; use this before sharing)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh -o /tmp/drm-power-diagnostics.sh && bash /tmp/drm-power-diagnostics.sh --redact
 ```
 
-**For Fish shell:**
+Run it as your normal user; it asks for your sudo password for the few commands that need root. All scripts in the repo: [SCRIPTS.md](../SCRIPTS.md).
 
-```fish
-# Normal mode
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh | bash
-
-# With redaction
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh | bash -s -- --redact
-```
-
-**Universal method (works in any shell):**
+**From a clone:**
 
 ```bash
-# Normal mode
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh | bash
-
-# With redaction
-curl -s https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh | bash -s -- --redact
+bash cachy_os_config/drm-power-diagnostics.sh              # Normal mode
+bash cachy_os_config/drm-power-diagnostics.sh --redact     # Redact personal information
 ```
 
 ---

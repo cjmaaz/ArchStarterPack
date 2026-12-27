@@ -23,9 +23,16 @@ This page records which packages are installed on the main machine, groups them 
 Run on the CachyOS machine from the repo root after installing or removing software:
 
 ```bash
-./linux-packages/scripts/save-package-list.sh
+bash linux-packages/scripts/save-package-list.sh
 git diff -- linux-packages/package-lists
 git add linux-packages/package-lists && git commit -m "Update package lists"
+```
+
+Without a clone (bash, zsh, fish), the lists are written to `~/package-lists` (or pass another folder):
+
+```bash
+# Save package lists to ~/package-lists
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/linux-packages/scripts/save-package-list.sh -o /tmp/save-package-list.sh && bash /tmp/save-package-list.sh
 ```
 
 ### Rebuilding a system from the lists

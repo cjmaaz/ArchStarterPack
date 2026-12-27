@@ -21,6 +21,7 @@ A curated collection of configuration files, setup guides, and optimization scri
   - [Keyboards (VIA / WebHID)](#12-keyboards-via--webhid)
 - [Project Structure](#project-structure)
 - [Quick Start](#quick-start)
+- [Run Any Script (Copy & Paste)](SCRIPTS.md)
 - [Troubleshooting & FAQ](#troubleshooting--faq)
 - [License](#license)
 - [Contributing](#contributing)
@@ -88,6 +89,7 @@ Comprehensive guides for configuring and optimizing CachyOS on ASUS X507UF (Inte
   - `diagnostics.sh` - Full system diagnostics with command visibility
   - `drm-power-diagnostics.sh` - Specialized DRM/power/USB diagnostics
   - Shows commands before executing (transparent and educational)
+  - Run without cloning: copy-paste commands in [SCRIPTS.md](SCRIPTS.md)
   - GPU/CPU/PCI/ACPI information gathering
   - Thermal sensor readings
   - Kernel module status
@@ -641,21 +643,23 @@ Complete guide for optimizing, cleaning, and maintaining CachyOS/Arch-based syst
 
 #### Quick Start
 
+Copy-paste in bash, zsh or fish (no clone needed, run without `sudo`; each script previews and asks first):
+
 ```bash
-cd system-optimization/
+# Check system health (read-only)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh -o /tmp/check-optimization.sh && bash /tmp/check-optimization.sh
 
-# Check system health
-./scripts/check-optimization.sh
+# Remove orphaned packages
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/remove-orphans.sh -o /tmp/remove-orphans.sh && bash /tmp/remove-orphans.sh
 
-# Clean orphaned packages (interactive)
-sudo ./scripts/cleanup-packages.sh
-
-# Clean caches
-sudo ./scripts/cleanup-cache.sh
+# Clean caches (pacman, paru, Flatpak, journal, /tmp)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh -o /tmp/cleanup-cache.sh && bash /tmp/cleanup-cache.sh
 
 # Full system maintenance
-sudo ./scripts/system-maintenance.sh
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh -o /tmp/system-maintenance.sh && bash /tmp/system-maintenance.sh
 ```
+
+Every script, its options and what it changes: [SCRIPTS.md](SCRIPTS.md).
 
 #### Use Cases
 
@@ -874,10 +878,17 @@ ArchStarterPack/
 │   ├── MAINTENANCE_SCRIPTS.md          # Maintenance scripts guide
 │   ├── QOL_AND_PERFORMANCE_TIPS.md     # Quick wins: BTRFS, GPU, Steam, KDE, pacman
 │   └── scripts/
-│       ├── check-optimization.sh       # System health check script
-│       ├── cleanup-packages.sh         # Package cleanup script
-│       ├── cleanup-cache.sh            # Cache cleanup script
-│       └── system-maintenance.sh       # Full maintenance script
+│       ├── check-optimization.sh       # Read-only health check
+│       ├── clean-pacman-cache.sh       # Single-purpose cleanups (one job each) ...
+│       ├── clean-paru-cache.sh
+│       ├── clean-flatpak.sh
+│       ├── clean-journal.sh
+│       ├── clean-tmp.sh
+│       ├── remove-orphans.sh           # Orphaned packages
+│       ├── update-system.sh            # pacman + AUR + Flatpak updates
+│       ├── refresh-databases.sh        # pacman -Fy + updatedb
+│       ├── cleanup-cache.sh            # Runs all clean-*.sh in order
+│       └── system-maintenance.sh       # Runs update → orphans → caches → databases → report
 ├── brother_dcp-t820dw/
 │   └── BROTHER_PRINTER_SETUP_README.md # Brother printer & scanner guide
 ├── cachy_os_config/
@@ -965,6 +976,7 @@ ArchStarterPack/
 │   │   └── README.md                   # Practice environment guide
 │   └── README.md                       # Shell commands guide
 ├── check-prerequisites.sh               # System compatibility checker
+├── SCRIPTS.md                           # Copy-paste commands for every script (bash/zsh/fish)
 ├── CHANGELOG.md                         # Version history and changes
 ├── CONTRIBUTING.md                      # Contribution guidelines
 ├── LICENSE                              # MIT License
@@ -1003,7 +1015,13 @@ flowchart LR
 2. **Check prerequisites** (verifies tools for every module and reports which power manager is active):
 
    ```bash
-   ./check-prerequisites.sh
+   bash check-prerequisites.sh
+   ```
+
+   Or without cloning (bash, zsh, fish):
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/check-prerequisites.sh -o /tmp/check-prerequisites.sh && bash /tmp/check-prerequisites.sh
    ```
 
 3. **Choose your configuration module:**
@@ -1103,16 +1121,14 @@ flowchart TD
 If you encounter issues, run the diagnostics tools (show commands and output):
 
 ```bash
-cd cachy_os_config/
+# Full system diagnostics, personal info (IPs, MACs, hostnames, serials) masked
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh -o /tmp/diagnostics.sh && bash /tmp/diagnostics.sh --redact
 
-# Full system diagnostics
-./diagnostics.sh                  # Normal mode
-./diagnostics.sh --redact         # Redact personal info (IPs, MACs, hostnames, etc.)
-
-# DRM/display, power management, USB issues (creates directory with multiple files)
-./drm-power-diagnostics.sh                  # Normal mode
-./drm-power-diagnostics.sh --redact         # Redact personal info
+# DRM/display, power management, USB (creates a folder with several files)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh -o /tmp/drm-power-diagnostics.sh && bash /tmp/drm-power-diagnostics.sh --redact
 ```
+
+Drop `--redact` to keep the full details. All scripts: [SCRIPTS.md](SCRIPTS.md).
 
 ## Troubleshooting & FAQ
 

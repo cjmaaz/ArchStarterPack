@@ -612,11 +612,19 @@ flowchart TD
 Use the provided script for automated cleanup:
 
 ```bash
-# Run cache cleanup script
-./scripts/cleanup-cache.sh
+# Preview every step
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh -o /tmp/cleanup-cache.sh && bash /tmp/cleanup-cache.sh --dry-run
+
+# Run every step (each one asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh -o /tmp/cleanup-cache.sh && bash /tmp/cleanup-cache.sh
+
+# Or run a single cleanup, e.g. only the journal
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-journal.sh -o /tmp/clean-journal.sh && bash /tmp/clean-journal.sh
 ```
 
-The script will:
+Works in bash, zsh and fish; run it without `sudo`. Single-purpose scripts: `clean-pacman-cache.sh`, `clean-paru-cache.sh`, `clean-flatpak.sh`, `clean-journal.sh`, `clean-tmp.sh` ([commands for each](MAINTENANCE_SCRIPTS.md#single-purpose-cleanup-scripts)).
+
+The all-in-one script will:
 
 - Check cache sizes before cleanup
 - Clean pacman cache with `paccache -rk2` and `paccache -ruk0` (when `pacman-contrib` is installed)
@@ -626,7 +634,7 @@ The script will:
 - Remove files in `/tmp` older than 7 days (X11/ICE sockets excluded)
 - Show space saved
 
-**Running under sudo:** When the script runs via `sudo`, `~` would point to `/root`. The script resolves user caches (paru in `~/.cache/paru/`, Flatpak data in `~/.var/app/`) through the home directory of `$SUDO_USER`, so the invoking user's caches are cleaned rather than root's.
+**Root vs. user:** Run it as your normal user. The pacman, journal and `/tmp` steps re-run themselves with `sudo`; the paru and Flatpak steps always run as you (and switch back to you if started with `sudo`), so your caches are cleaned rather than root's.
 
 ---
 

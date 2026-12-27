@@ -284,7 +284,14 @@ After restarting Brave, play a video and re-check `sudo intel_gpu_top` — the `
 **Save the package list into this repo** (writes `linux-packages/package-lists/`):
 
 ```bash
-./linux-packages/scripts/save-package-list.sh
+bash linux-packages/scripts/save-package-list.sh        # from the repo root
+```
+
+Without a clone (writes to `~/package-lists`):
+
+```bash
+# Save package lists
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/linux-packages/scripts/save-package-list.sh -o /tmp/save-package-list.sh && bash /tmp/save-package-list.sh
 ```
 
 See [Installed Packages & Recommendations](../linux-packages/PACKAGES.md) for the full inventory, restore commands, and suggested additions/removals.

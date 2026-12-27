@@ -47,129 +47,38 @@ This guide covers using the provided maintenance scripts, scheduling automated t
 
 ## Available Scripts
 
-**What scripts provide:** Pre-built automation for common maintenance tasks.
+All scripts live in [`scripts/`](scripts/). Each **single-purpose script does one job**, previews what it will change, and asks first. The two **all-in-one scripts** only call the single-purpose ones in order, so every step can be answered separately.
 
-**Why use scripts:**
+**Copy-paste style (bash, zsh, fish):** every command below downloads the script to `/tmp` and runs it with `bash`. Run them as your normal user, **without `sudo`**; scripts that need root re-run themselves with sudo. Why this form, and all scripts in the repo: [SCRIPTS.md](../SCRIPTS.md).
 
-- **Convenience:** No need to remember commands
-- **Safety:** Built-in safety checks
-- **Consistency:** Same process every time
-- **Efficiency:** Faster than manual work
+| Script | Does | Root | Asks first |
+| ------ | ---- | ---- | ---------- |
+| [`check-optimization.sh`](scripts/check-optimization.sh) | Read-only health report | No | — |
+| [`clean-pacman-cache.sh`](scripts/clean-pacman-cache.sh) | Old cached package versions (`paccache`) | Auto | Yes |
+| [`clean-paru-cache.sh`](scripts/clean-paru-cache.sh) | AUR build clones in `~/.cache/paru/clone` | No | Yes |
+| [`clean-flatpak.sh`](scripts/clean-flatpak.sh) | Unused Flatpak runtimes | No | Yes (Flatpak) |
+| [`clean-journal.sh`](scripts/clean-journal.sh) | Journal logs older than N days | Auto | Yes |
+| [`clean-tmp.sh`](scripts/clean-tmp.sh) | Stale `/tmp` entries | Auto | Yes |
+| [`remove-orphans.sh`](scripts/remove-orphans.sh) | Orphaned packages (+ package-list backup) | Auto | Yes (pacman) |
+| [`update-system.sh`](scripts/update-system.sh) | pacman, AUR and Flatpak updates | pacman via sudo | Yes (pacman/paru) |
+| [`refresh-databases.sh`](scripts/refresh-databases.sh) | `pacman -Fy` and `updatedb` | Auto | No (harmless) |
+| [`cleanup-cache.sh`](scripts/cleanup-cache.sh) | **All-in-one:** the five `clean-*` scripts | Per step | Per step |
+| [`system-maintenance.sh`](scripts/system-maintenance.sh) | **All-in-one:** update → orphans → caches → databases → report | Per step | Per step |
 
-All scripts are located in the `scripts/` directory:
-
-| Script                  | Purpose                  | Safety                          | Requires Root |
-| ----------------------- | ------------------------ | ------------------------------- | ------------- |
-| `check-optimization.sh` | System health check      | Read-only, safe                 | No            |
-| `cleanup-packages.sh`   | Remove orphaned packages | Interactive, confirms           | Yes           |
-| `cleanup-cache.sh`      | Clean all caches         | Shows what will be removed      | Yes           |
-| `system-maintenance.sh` | Full system maintenance  | Comprehensive, includes updates | Yes           |
-
-**Script purposes explained:**
-
-**1. `check-optimization.sh`:**
-
-- **What it does:** Checks system health without making changes
-- **Safety:** Read-only, completely safe
-- **Root needed:** No (reads system info only)
-- **Use:** Monitor system, check before maintenance
-
-**2. `cleanup-packages.sh`:**
-
-- **What it does:** Removes orphaned packages
-- **Safety:** Interactive, asks for confirmation
-- **Root needed:** Yes (removes packages)
-- **Use:** Clean up unused packages
-
-**3. `cleanup-cache.sh`:**
-
-- **What it does:** Cleans all caches (pacman, paru, flatpak, etc.)
-- **Safety:** Shows what will be removed
-- **Root needed:** Yes (cleans system caches)
-- **Use:** Free up disk space
-
-**4. `system-maintenance.sh`:**
-
-- **What it does:** Full system maintenance (updates, cleanup, optimization)
-- **Safety:** Comprehensive with safety checks
-- **Root needed:** Yes (system-wide changes)
-- **Use:** Complete system maintenance
+Every script accepts `--help`. The ones that change things also accept `--dry-run` (preview only) and `--yes` (skip prompts).
 
 ---
 
 ## check-optimization.sh
 
-**Purpose:** Check system health and optimization status without making changes.
-
-### What This Script Does
-
-**Definition:** **check-optimization.sh** is a read-only diagnostic script that analyzes your system's health and optimization status without modifying anything.
-
-**Why it exists:**
-
-- **Safe monitoring:** Check system without risk
-- **Identify issues:** Find problems before they become serious
-- **Baseline measurement:** Know current system state
-- **Planning:** Understand what needs optimization
-
-**How it works:**
-
-- **Reads system info:** Gathers information from system
-- **Analyzes data:** Processes information
-- **Reports findings:** Shows system status
-- **No changes:** Doesn't modify anything
-
-**Real-world analogy:**
-
-- **check-optimization.sh = Health checkup** (doctor checks your health)
-- **System = Patient** (what's being checked)
-- **Report = Health report** (shows what's found)
-- **No treatment = Read-only** (just checks, doesn't fix)
-
-### Usage
-
-**Run from local directory:**
+**Purpose:** Check system health and optimization status without making changes. Safe to run anytime, no root needed.
 
 ```bash
-# Run health check
-./scripts/check-optimization.sh
-
-# Or from system-optimization directory
-cd system-optimization
-./scripts/check-optimization.sh
+# Health report
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh -o /tmp/check-optimization.sh && bash /tmp/check-optimization.sh
 ```
 
-**What this does:**
-
-- **`./scripts/check-optimization.sh`:** Runs script from current directory
-- **Requires:** Script file in `scripts/` directory
-- **Result:** System health report
-
-**Run directly from GitHub (no download needed):**
-
-```bash
-# For Bash/Zsh
-bash <(curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh)
-
-# For Fish shell / universal method (works in any shell): download, then run
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
-```
-
-**What this does:**
-
-- **Downloads script:** Fetches script from GitHub
-- **Runs it:** Executes the downloaded copy
-- **No clone needed:** No need to clone the whole repo
-- **Always latest:** Uses latest version from GitHub
-
-**How it works:**
-
-1. **`curl -fsSL`:** Downloads script silently, failing on HTTP errors (`-O` saves it under its own name)
-2. **`bash <(...)` or `bash ./script.sh`:** Runs script in bash
-3. **Script executes:** Performs health check
-4. **Shows results:** Displays system status
-
-**Why not `curl ... | bash`:** Piping a script into `bash` makes the script's stdin the download instead of your terminal, so interactive `read` prompts break. It also runs without `sudo`, which the cleanup and maintenance scripts need. Download first (or run from the cloned repo) instead.
+From a clone: `bash system-optimization/scripts/check-optimization.sh`
 
 ### What It Checks
 
@@ -205,9 +114,9 @@ curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/syst
 - **Why:** See if AUR cache cleanup needed
 - **Use:** Plan AUR cache cleanup
 
-**5. Flatpak cache size:**
+**5. Flatpak size:**
 
-- **What:** Size of Flatpak cache
+- **What:** Size of system Flatpak installs and per-app data
 - **Why:** See if Flatpak cleanup needed
 - **Use:** Plan Flatpak cleanup
 
@@ -258,12 +167,12 @@ Swap:         2.0Gi          0B       2.0Gi
 Cache Sizes:
 Pacman cache: 2.5G
 Paru cache: 500M
-Flatpak cache: 1.2G
+Flatpak installs: 1.2G (app data: 300M)
 Journal logs: 800M
 
 Packages:
 Orphaned packages: 5
-Outdated packages: 12
+Available updates: 12
 
 Boot Time:
 Startup finished in 3.2s (kernel) + 12.4s (userspace) = 15.6s
@@ -278,240 +187,165 @@ Startup finished in 3.2s (kernel) + 12.4s (userspace) = 15.6s
 
 ---
 
-## cleanup-packages.sh
+## Single-Purpose Cleanup Scripts
 
-**Purpose:** Safely remove orphaned and unused packages.
+Run only the cleanup you need. Each shows sizes or the list of files first.
 
-### Usage
+### clean-pacman-cache.sh
 
-**Run from local directory:**
-
-```bash
-# Run interactive cleanup
-sudo ./scripts/cleanup-packages.sh
-
-# Dry-run mode (shows what would be removed)
-sudo ./scripts/cleanup-packages.sh --dry-run
-
-# Skip the confirmation prompt
-sudo ./scripts/cleanup-packages.sh --yes
-```
-
-**Run directly from GitHub (works in any shell, including Fish):**
+Keeps the newest 2 versions of every installed package (so you can still downgrade) and removes cached packages that are no longer installed. Falls back to `pacman -Sc` if `pacman-contrib` is missing.
 
 ```bash
-# Download, then run with sudo
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh && sudo bash ./cleanup-packages.sh
-
-# Dry-run mode
-sudo bash ./cleanup-packages.sh --dry-run
+# Preview
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-pacman-cache.sh -o /tmp/clean-pacman-cache.sh && bash /tmp/clean-pacman-cache.sh --dry-run
+# Clean (asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-pacman-cache.sh -o /tmp/clean-pacman-cache.sh && bash /tmp/clean-pacman-cache.sh
+# Keep 3 versions
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-pacman-cache.sh -o /tmp/clean-pacman-cache.sh && bash /tmp/clean-pacman-cache.sh --keep 3
 ```
 
-### Features
+### clean-paru-cache.sh
 
-- Lists orphaned packages
-- Shows package sizes
-- Asks for confirmation before removal (unless `--yes` is passed)
-- Supports dry-run mode
-- Creates backup of package list
-
-### Interactive Flow
+Deletes AUR build clones (they are re-downloaded on the next build). Runs as your user; if started with sudo it switches back to you.
 
 ```bash
-=== Package Cleanup ===
-
-Found 5 orphaned packages:
-1. python-pip (12M)
-2. python-setuptools (2M)
-3. nodejs-npm (10M)
-...
-
-Total size: 62M
-
-Remove these packages? [y/N]: y
-Removing packages...
-✓ Packages removed successfully
+# Preview
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-paru-cache.sh -o /tmp/clean-paru-cache.sh && bash /tmp/clean-paru-cache.sh --dry-run
+# Clean (asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-paru-cache.sh -o /tmp/clean-paru-cache.sh && bash /tmp/clean-paru-cache.sh
 ```
 
-### Safety Features
+### clean-flatpak.sh
 
-- Confirmation prompt before removal (`--yes` skips it)
-- Backup creation before removal
-- Dry-run mode to preview changes
-- Lists packages before removal
+Runs `flatpak uninstall --unused`; Flatpak itself lists the runtimes and asks. Installed apps and their data are untouched.
+
+```bash
+# Preview
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-flatpak.sh -o /tmp/clean-flatpak.sh && bash /tmp/clean-flatpak.sh --dry-run
+# Clean (Flatpak asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-flatpak.sh -o /tmp/clean-flatpak.sh && bash /tmp/clean-flatpak.sh
+```
+
+### clean-journal.sh
+
+Shows `journalctl --disk-usage`, then deletes archived logs older than the limit. To cap the size permanently, see [Cache Cleanup → Set Journal Size Limit](CACHE_CLEANUP.md#set-journal-size-limit).
+
+```bash
+# Preview
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-journal.sh -o /tmp/clean-journal.sh && bash /tmp/clean-journal.sh --dry-run
+# Keep 7 days (asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-journal.sh -o /tmp/clean-journal.sh && bash /tmp/clean-journal.sh
+# Keep 14 days
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-journal.sh -o /tmp/clean-journal.sh && bash /tmp/clean-journal.sh --days 14
+```
+
+### clean-tmp.sh
+
+Lists top-level `/tmp` entries not modified for 7+ days and removes them after confirmation. X11/ICE sockets and `systemd-private-*` folders are always kept.
+
+```bash
+# Preview
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-tmp.sh -o /tmp/clean-tmp.sh && bash /tmp/clean-tmp.sh --dry-run
+# Clean (asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/clean-tmp.sh -o /tmp/clean-tmp.sh && bash /tmp/clean-tmp.sh
+```
+
+---
+
+## remove-orphans.sh
+
+**Purpose:** Remove packages that were installed as dependencies and are no longer needed (`pacman -Qdtq`).
+
+```bash
+# Preview
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/remove-orphans.sh -o /tmp/remove-orphans.sh && bash /tmp/remove-orphans.sh --dry-run
+# Remove (pacman shows the list and asks)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/remove-orphans.sh -o /tmp/remove-orphans.sh && bash /tmp/remove-orphans.sh
+```
+
+**Flow:** lists each orphan with its size → saves `~/package-backups/packages-<date>.txt` → pacman prints the removal summary and asks `[Y/n]`.
 
 **Warning:** Review the list before confirming. Never remove kernel headers (`linux-cachyos-*-headers`) while a DKMS driver like `nvidia-580xx-dkms` is installed. See [Package Cleanup](PACKAGE_CLEANUP.md).
 
 ---
 
+## update-system.sh
+
+**Purpose:** Update official packages, AUR packages and Flatpak apps in the right order.
+
+```bash
+# List available updates only
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/update-system.sh -o /tmp/update-system.sh && bash /tmp/update-system.sh --dry-run
+# Update everything
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/update-system.sh -o /tmp/update-system.sh && bash /tmp/update-system.sh
+# Official packages only
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/update-system.sh -o /tmp/update-system.sh && bash /tmp/update-system.sh --no-aur --no-flatpak
+```
+
+**What it does:**
+
+1. `pacman -Syu` through `sudo`. If it fails or you cancel, the script stops so AUR packages are not built against a half-updated system.
+2. `paru -Sua` as your user (paru refuses to run as root).
+3. `flatpak update`.
+
+It never upgrades without a terminal (timers/cron skip it), because Arch updates should be reviewed. Afterwards, merge new config files with `sudo pacdiff`.
+
+---
+
+## refresh-databases.sh
+
+**Purpose:** Refresh the pacman file database (`pacman -Fy`, used by `pacman -F <file>`) and the `locate` database (`updatedb`). Rebuilds indexes only.
+
+```bash
+# Refresh
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/refresh-databases.sh -o /tmp/refresh-databases.sh && bash /tmp/refresh-databases.sh
+```
+
+---
+
 ## cleanup-cache.sh
 
-**Purpose:** Clean package manager caches and temporary files.
-
-### Usage
-
-**Run from local directory:**
+**Purpose:** Run all five `clean-*` scripts in order: pacman cache → paru cache → Flatpak → journal → `/tmp`. Each step previews and asks on its own.
 
 ```bash
-# Run cache cleanup
-sudo ./scripts/cleanup-cache.sh
-
-# Dry-run mode
-sudo ./scripts/cleanup-cache.sh --dry-run
+# Preview every step
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh -o /tmp/cleanup-cache.sh && bash /tmp/cleanup-cache.sh --dry-run
+# Run every step (each asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh -o /tmp/cleanup-cache.sh && bash /tmp/cleanup-cache.sh
+# Only some steps
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh -o /tmp/cleanup-cache.sh && bash /tmp/cleanup-cache.sh --only pacman,journal
+# Skip a step
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh -o /tmp/cleanup-cache.sh && bash /tmp/cleanup-cache.sh --skip flatpak
 ```
 
-**Run directly from GitHub (works in any shell, including Fish):**
-
-```bash
-# Download, then run with sudo
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh && sudo bash ./cleanup-cache.sh
-
-# Dry-run mode
-sudo bash ./cleanup-cache.sh --dry-run
-```
-
-### What It Cleans
-
-- Pacman cache: `paccache -rk2` (keeps 2 most recent versions) and `paccache -ruk0` (drops uninstalled packages) when `pacman-contrib` is installed; otherwise falls back to `pacman -Sc` (removes cached packages that are no longer installed)
-- Paru cache (in the invoking user's home, resolved via `$SUDO_USER`)
-- Unused Flatpak runtimes
-- Journal logs (keeps last 7 days)
-- Temporary files in `/tmp/` older than 7 days (X11/ICE sockets excluded)
-
-### Output Example
-
-```
-=== Cache Cleanup ===
-
-Before cleanup:
-Pacman cache: 2.5G
-Paru cache: 500M
-Flatpak cache: 1.2G
-Journal logs: 800M
-
-Cleaning caches...
-✓ Pacman cache cleaned (freed 1.8G)
-✓ Paru cache cleaned (freed 300M)
-✓ Flatpak runtimes removed (freed 200M)
-✓ Journal logs rotated (freed 500M)
-
-Total space freed: 2.8G
-```
-
-### Safety Features
-
-- Shows cache sizes before cleanup
-- Keeps recent package versions
-- Preserves important data
-- Dry-run mode available
+Options `--keep N` and `--days N` are passed on to the pacman, journal and `/tmp` steps.
 
 ---
 
 ## system-maintenance.sh
 
-**Purpose:** Comprehensive system maintenance including updates and cleanup.
-
-### Usage
-
-**Run from local directory:**
+**Purpose:** Full maintenance by calling the single-purpose scripts in order.
 
 ```bash
-# Run full maintenance
-sudo ./scripts/system-maintenance.sh
-
-# Skip updates (cleanup only)
-sudo ./scripts/system-maintenance.sh --no-update
-
-# Dry-run mode
-sudo ./scripts/system-maintenance.sh --dry-run
-
-# Don't prompt before removing orphaned packages
-sudo ./scripts/system-maintenance.sh --yes
-```
-
-**Run directly from GitHub (works in any shell, including Fish):**
-
-```bash
-# Download, then run with sudo
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
-
-# Skip updates (cleanup only)
-sudo bash ./system-maintenance.sh --no-update
-
-# Dry-run mode
-sudo bash ./system-maintenance.sh --dry-run
+# Preview every step
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh -o /tmp/system-maintenance.sh && bash /tmp/system-maintenance.sh --dry-run
+# Full run (each step asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh -o /tmp/system-maintenance.sh && bash /tmp/system-maintenance.sh
+# Cleanup only, no updates
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh -o /tmp/system-maintenance.sh && bash /tmp/system-maintenance.sh --no-update
 ```
 
 ### What It Does
 
-1. **System Updates**
+1. **Updates:** [`update-system.sh`](#update-systemsh) (skip with `--no-update`)
+2. **Orphans:** [`remove-orphans.sh`](#remove-orphanssh)
+3. **Caches:** [`cleanup-cache.sh`](#cleanup-cachesh)
+4. **Databases:** [`refresh-databases.sh`](#refresh-databasessh)
+5. **Health report:** [`check-optimization.sh`](#check-optimizationsh)
 
-   - Updates pacman packages (`pacman -Syu`, as root)
-   - Updates AUR packages (`paru -Sua`) as the invoking user via `sudo -u "$SUDO_USER"`, only if `SUDO_USER` is set and `paru` is installed (paru refuses to run as root)
-   - Updates Flatpak applications (`flatpak update`)
+A step that fails or that you decline is reported, and the script continues with the next step. There is no automatic rollback, so take a snapshot first on BTRFS (Snapper / btrfs-assistant).
 
-2. **Package Cleanup**
-
-   - Removes orphaned packages (asks for confirmation unless `--yes` is passed)
-   - Removes unused dependencies
-
-3. **Cache Cleanup**
-
-   - Cleans pacman cache (`paccache -rk2` and `paccache -ruk0` when available, otherwise `pacman -Sc`)
-   - Cleans paru cache
-   - Removes unused Flatpak runtimes
-   - Rotates journal logs
-
-4. **Database Optimization**
-
-   - Refreshes pacman file database
-   - Updates locate database
-
-5. **System Health Check**
-   - Reports disk usage
-   - Reports memory usage
-   - Shows boot time
-
-### Output Example
-
-```
-=== System Maintenance ===
-
-Step 1/5: Updating system...
-✓ Pacman packages updated
-✓ AUR packages updated
-✓ Flatpak applications updated
-
-Step 2/5: Cleaning packages...
-✓ Removed 5 orphaned packages (freed 62M)
-
-Step 3/5: Cleaning caches...
-✓ Pacman cache cleaned (freed 1.8G)
-✓ Paru cache cleaned (freed 300M)
-✓ Flatpak runtimes removed (freed 200M)
-✓ Journal logs rotated (freed 500M)
-
-Step 4/5: Optimizing databases...
-✓ Pacman file database refreshed
-✓ Locate database updated
-
-Step 5/5: System health check...
-Disk usage: 45G / 100G (45%)
-Memory usage: 2.1G / 15G (14%)
-Boot time: 15.6s
-
-=== Maintenance Complete ===
-Total space freed: 2.8G
-```
-
-### Safety Features
-
-- Confirmation prompt before removing orphaned packages (skipped with `--yes`)
-- Keeps 2 cached versions of each package (`paccache -rk2`), so you can downgrade from cache
-- Dry-run mode
-- Error handling (a failed step is reported and the script continues); there is no automatic rollback
-
-**Note:** For unattended runs (systemd timer, cron), pass `--yes`, otherwise the orphan-removal prompt has no terminal to answer it. AUR updates are skipped when there is no `SUDO_USER` (e.g. under a timer).
+**Unattended runs (timer, cron):** use `--no-update --yes`. Without a terminal, prompts count as "no", the update step skips itself, and user-only steps (paru cache) are skipped when running as plain root.
 
 ---
 
@@ -558,7 +392,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/path/to/system-optimization/scripts/system-maintenance.sh --yes
+ExecStart=/usr/bin/bash /path/to/ArchStarterPack/system-optimization/scripts/system-maintenance.sh --no-update --yes
 StandardOutput=journal
 StandardError=journal
 ```
@@ -598,13 +432,13 @@ sudo crontab -e
 
 ```bash
 # Weekly maintenance (Monday 2 AM)
-0 2 * * 1 /path/to/system-optimization/scripts/system-maintenance.sh --yes >> /var/log/maintenance.log 2>&1
+0 2 * * 1 bash /path/to/ArchStarterPack/system-optimization/scripts/system-maintenance.sh --no-update --yes >> /var/log/maintenance.log 2>&1
 
 # Daily health check (every day at 6 AM)
-0 6 * * * /path/to/system-optimization/scripts/check-optimization.sh >> /var/log/health-check.log 2>&1
+0 6 * * * bash /path/to/ArchStarterPack/system-optimization/scripts/check-optimization.sh >> /var/log/health-check.log 2>&1
 
 # Monthly cache cleanup (1st of month at 3 AM)
-0 3 1 * * /path/to/system-optimization/scripts/cleanup-cache.sh >> /var/log/cache-cleanup.log 2>&1
+0 3 1 * * bash /path/to/ArchStarterPack/system-optimization/scripts/cleanup-cache.sh --yes >> /var/log/cache-cleanup.log 2>&1
 ```
 
 ---
@@ -706,10 +540,10 @@ Scripts can log output to files:
 
 ```bash
 # Run with logging
-./scripts/system-maintenance.sh 2>&1 | tee maintenance-$(date +%Y%m%d).log
+bash scripts/system-maintenance.sh 2>&1 | tee maintenance-$(date +%Y%m%d).log
 
 # Or redirect to log file
-./scripts/system-maintenance.sh >> /var/log/maintenance.log 2>&1
+bash scripts/system-maintenance.sh >> ~/maintenance.log 2>&1
 ```
 
 ### View Logs
@@ -801,7 +635,7 @@ journalctl -u system-maintenance.service
 journalctl -p err -b
 
 # Run script manually to see errors
-./scripts/system-maintenance.sh
+bash scripts/system-maintenance.sh
 ```
 
 **Common issues:**
@@ -826,52 +660,43 @@ journalctl -p err -b
 
 ## Quick Reference
 
-**Run scripts directly from GitHub:**
+**Copy-paste (bash, zsh, fish; run without `sudo`):**
 
 ```bash
-# Download, then run (works in any shell, including Fish)
+# Health check (read-only)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh -o /tmp/check-optimization.sh && bash /tmp/check-optimization.sh
 
-# Health check (no sudo needed)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/check-optimization.sh && bash ./check-optimization.sh
+# Preview full maintenance
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh -o /tmp/system-maintenance.sh && bash /tmp/system-maintenance.sh --dry-run
 
-# Clean packages (interactive, requires sudo)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-packages.sh && sudo bash ./cleanup-packages.sh
+# Full maintenance (every step asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh -o /tmp/system-maintenance.sh && bash /tmp/system-maintenance.sh
 
-# Clean caches (requires sudo)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh && sudo bash ./cleanup-cache.sh
+# All caches (every step asks first)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/cleanup-cache.sh -o /tmp/cleanup-cache.sh && bash /tmp/cleanup-cache.sh
 
-# Full maintenance (requires sudo)
-curl -fsSLO https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/system-maintenance.sh && sudo bash ./system-maintenance.sh
+# Orphaned packages
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/remove-orphans.sh -o /tmp/remove-orphans.sh && bash /tmp/remove-orphans.sh
+
+# Updates only
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/system-optimization/scripts/update-system.sh -o /tmp/update-system.sh && bash /tmp/update-system.sh
 ```
 
-**Or run from local directory:**
+Single-purpose cleanups (`clean-pacman-cache.sh`, `clean-paru-cache.sh`, `clean-flatpak.sh`, `clean-journal.sh`, `clean-tmp.sh`): see [Single-Purpose Cleanup Scripts](#single-purpose-cleanup-scripts). Every script in the repo: [SCRIPTS.md](../SCRIPTS.md).
+
+**From a clone (inside `system-optimization/`):**
 
 ```bash
-# Run health check
-./scripts/check-optimization.sh
-
-# Clean packages (interactive)
-sudo ./scripts/cleanup-packages.sh
-
-# Clean caches
-sudo ./scripts/cleanup-cache.sh
-
-# Full maintenance
-sudo ./scripts/system-maintenance.sh
+bash scripts/check-optimization.sh
+bash scripts/system-maintenance.sh --dry-run
+bash scripts/cleanup-cache.sh --only pacman,journal
 ```
 
-**Schedule with systemd timer:**
+**Schedule (root crontab, from a clone):**
 
 ```bash
-sudo systemctl enable system-maintenance.timer
-sudo systemctl start system-maintenance.timer
-```
-
-**Schedule with cron:**
-
-```bash
-crontab -e
-# Add: 0 2 * * 1 /path/to/scripts/system-maintenance.sh --yes
+sudo crontab -e
+# Add: 0 2 * * 1 bash /path/to/ArchStarterPack/system-optimization/scripts/system-maintenance.sh --no-update --yes
 ```
 
 ---

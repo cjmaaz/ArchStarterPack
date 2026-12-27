@@ -43,7 +43,7 @@
 
 Hardware-specific steps (PCI/USB IDs, ASUS fan paths, NVIDIA driver branch, Intel-only kernel parameters) each have an **Other systems** note explaining what to change for AMD CPUs, other GPUs and other laptop vendors.
 
-Run `./check-prerequisites.sh` to verify compatibility.
+Run the [prerequisites check](../SCRIPTS.md#prerequisites-check--check-prerequisitessh) to verify compatibility (`bash check-prerequisites.sh` from a clone).
 
 ---
 
@@ -351,8 +351,8 @@ See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for more details.
 
 1. Check [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 2. Run diagnostics (shows executed commands):
-   - Full system: `./cachy_os_config/diagnostics.sh`
-   - DRM/power/USB: `./cachy_os_config/drm-power-diagnostics.sh`
+   - Full system: [`diagnostics.sh`](../SCRIPTS.md#hardware-diagnostics--diagnosticssh)
+   - DRM/power/USB: [`drm-power-diagnostics.sh`](../SCRIPTS.md#display--power--usb-diagnostics--drm-power-diagnosticssh)
 3. Search existing [GitHub Issues](https://github.com/cjmaaz/ArchStarterPack/issues)
 4. Open a new issue with:
    - Your hardware specs
@@ -402,7 +402,7 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines.
 - Description of the bug
 - Steps to reproduce
 - Expected vs actual behavior
-- Your system information (run `./check-prerequisites.sh`)
+- Your system information (run the [prerequisites check](../SCRIPTS.md#prerequisites-check--check-prerequisitessh))
 
 ---
 
@@ -819,9 +819,14 @@ All patterns are used in production environments.
 **Pro Tip:** Before asking a question, try running:
 
 ```bash
-./check-prerequisites.sh                           # Check system compatibility
-./cachy_os_config/diagnostics.sh --redact          # Full system diagnostics (personal info masked)
-./cachy_os_config/drm-power-diagnostics.sh --redact # DRM/power/USB diagnostics (personal info masked)
+# Check system compatibility
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/check-prerequisites.sh -o /tmp/check-prerequisites.sh && bash /tmp/check-prerequisites.sh
+# Full system diagnostics (personal info masked)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/diagnostics.sh -o /tmp/diagnostics.sh && bash /tmp/diagnostics.sh --redact
+# DRM/power/USB diagnostics (personal info masked)
+curl -fsSL https://raw.githubusercontent.com/cjmaaz/ArchStarterPack/master/cachy_os_config/drm-power-diagnostics.sh -o /tmp/drm-power-diagnostics.sh && bash /tmp/drm-power-diagnostics.sh --redact
 ```
+
+These work in bash, zsh and fish without cloning. From a clone, run `bash <path-to-script>` instead. All scripts: [SCRIPTS.md](../SCRIPTS.md).
 
 These tools often reveal the answer to your question! Use `--redact` to safely share output.
