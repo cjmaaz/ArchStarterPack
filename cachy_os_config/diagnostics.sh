@@ -6,11 +6,15 @@
 # ============================================
 # Last Updated: December 2025
 # Purpose: Collect system information for troubleshooting
-# Usage: ./diagnostics.sh [--redact]
+# Usage: bash diagnostics.sh [--redact]   (log is written to the current directory)
 
 set -e
 
 # Parse arguments
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    echo "Usage: diagnostics.sh [--redact]   (read-only; --redact masks IPs, MACs, serials, hostnames)"
+    exit 0
+fi
 REDACT_MODE=false
 if [[ "${1:-}" == "--redact" ]]; then
     REDACT_MODE=true
@@ -63,7 +67,7 @@ cat /etc/os-release | redact_sensitive | tee -a "$OUTPUT_FILE"
 
 log "Kernel Modules (filtered for hardware/drivers)"
 cmd "lsmod | grep -E \"asus|wmi|intel|i915|acpi|therm|fan|nvidia\""
-lsmod | grep -E "asus|wmi|intel|i915|acpi|therm|fan|nvidia" 2>/dev/null || true | redact_sensitive | tee -a "$OUTPUT_FILE"
+{ lsmod | grep -E "asus|wmi|intel|i915|acpi|therm|fan|nvidia" || true; } | redact_sensitive | tee -a "$OUTPUT_FILE"
 
 log "PCI Devices & Kernel Drivers (lspci -k)"
 if command -v lspci &> /dev/null; then
@@ -98,12 +102,12 @@ else
 fi
 
 log "Intel/i915 Driver Logs"
-cmd "dmesg | grep -iE \"i915|intel\" | tail -n 100"
-dmesg | grep -iE "i915|intel" | tail -n 100 | redact_sensitive | tee -a "$OUTPUT_FILE"
+cmd "sudo dmesg | grep -iE \"i915|intel\" | tail -n 100"
+{ sudo dmesg | grep -iE "i915|intel" | tail -n 100 || true; } | redact_sensitive | tee -a "$OUTPUT_FILE"
 
 log "NVIDIA Driver Logs (if applicable)"
-cmd "dmesg | grep -iE \"nvidia|nvkm\" | tail -n 100"
-dmesg | grep -iE "nvidia|nvkm" | tail -n 100 2>/dev/null || echo "No NVIDIA logs found" | redact_sensitive | tee -a "$OUTPUT_FILE"
+cmd "sudo dmesg | grep -iE \"nvidia|nvkm\" | tail -n 100"
+{ sudo dmesg | grep -iE "nvidia|nvkm" | tail -n 100 || echo "No NVIDIA logs found"; } | redact_sensitive | tee -a "$OUTPUT_FILE"
 
 log "Boot Errors (journalctl -b -p 3)"
 if command -v journalctl &> /dev/null; then
@@ -225,7 +229,7 @@ if [[ "$REDACT_MODE" == "true" ]]; then
     echo "✓ Personal information has been redacted (IPs, MACs, hostnames, serials, UUIDs)"
 else
     echo "ℹ  Privacy Note: This log contains hardware information but no passwords."
-    echo "   To redact personal info, run: ./diagnostics.sh --redact"
+    echo "   To redact personal info, run it again with --redact"
 fi
 
 echo ""

@@ -8,11 +8,15 @@
 # Purpose: Collect DRM/display, USB, PCI, power management, and systemd/udev diagnostics
 # Scope: Display connectors, EDID, USB hubs, TLP, runtime PM, kernel logs
 # Output: Multiple text files in ~/drm-power-diagnostics-<TIMESTAMP>/
-# Usage: ./drm-power-diagnostics.sh [--redact]
+# Usage: bash drm-power-diagnostics.sh [--redact]
 
 set -euo pipefail
 
 # Parse arguments
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    echo "Usage: drm-power-diagnostics.sh [--redact]   (read-only; --redact masks IPs, MACs, serials, hostnames)"
+    exit 0
+fi
 REDACT_MODE=false
 if [[ "${1:-}" == "--redact" ]]; then
     REDACT_MODE=true
@@ -69,9 +73,9 @@ echo "[+] Collecting system information..."
   echo ""
   echo "=== ENVIRONMENT VARIABLES ==="
   cmd "echo \$XDG_SESSION_TYPE, \$DISPLAY, \$XDG_SESSION_CLASS"
-  echo "XDG_SESSION_TYPE=$XDG_SESSION_TYPE"
-  echo "DISPLAY=$DISPLAY"
-  echo "XDG_SESSION_CLASS=$XDG_SESSION_CLASS"
+  echo "XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-unset}"
+  echo "DISPLAY=${DISPLAY:-unset}"
+  echo "XDG_SESSION_CLASS=${XDG_SESSION_CLASS:-unset}"
 } | redact_sensitive > "$OUTDIR/system-info.txt"
 
 # 2) Session and compositor info (processes)
@@ -86,7 +90,7 @@ echo "[+] Collecting session and compositor information..."
   loginctl list-sessions 2>/dev/null || echo "loginctl not available"
   echo ""
   cmd "loginctl show-session \$XDG_SESSION_ID"
-  loginctl show-session "$XDG_SESSION_ID" 2>/dev/null || echo "Session info not available"
+  loginctl show-session "${XDG_SESSION_ID:-}" 2>/dev/null || echo "Session info not available"
 } | redact_sensitive > "$OUTDIR/sessions-processes.txt"
 
 # 3) DRM connectors & EDID
@@ -249,7 +253,7 @@ if [[ "$REDACT_MODE" == "true" ]]; then
     echo "✓ Personal information has been redacted (IPs, MACs, hostnames, serials, UUIDs)"
 else
     echo "ℹ  Privacy Note: These logs contain hardware information but no passwords."
-    echo "   To redact personal info, run: ./drm-power-diagnostics.sh --redact"
+    echo "   To redact personal info, run it again with --redact"
 fi
 
 echo ""

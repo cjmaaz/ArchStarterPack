@@ -1,9 +1,15 @@
 #!/bin/bash
 
 # System Health Check Script
-# Checks system health and optimization status without making changes
+# Checks system health and optimization status without making changes.
+# Read-only; no sudo needed. Usage: check-optimization.sh
 
 set -euo pipefail
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    echo "Usage: check-optimization.sh   (read-only health report, no options)"
+    exit 0
+fi
 
 # Colors for output
 RED='\033[0;31m'
@@ -11,6 +17,11 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
+
+USER_HOME="$HOME"
+if [ -n "${SUDO_USER:-}" ]; then
+    USER_HOME=$(getent passwd "$SUDO_USER" | cut -d: -f6)
+fi
 
 echo -e "${BLUE}=== System Health Check ===${NC}\n"
 
@@ -21,7 +32,8 @@ echo ""
 
 # Memory Usage
 echo -e "${GREEN}Memory Usage:${NC}"
-free -h | grep -E "^Mem|^Swap" | awk '{printf "  %s: %s / %s (%s used)\n", $1, $3, $2, ($3/$2*100)"%"}'
+paste <(free -h | awk '/^(Mem|Swap)/ {print $1, $3, $2}') <(free -b | awk '/^(Mem|Swap)/ {print ($2 > 0 ? int($3 / $2 * 100) : 0)}') |
+    awk '{printf "  %s %s / %s (%s%% used)\n", $1, $2, $3, $4}'
 echo ""
 
 # Cache Sizes
@@ -31,14 +43,15 @@ if [ -d "/var/cache/pacman/pkg" ]; then
     echo "  Pacman cache: ${PACMAN_CACHE}"
 fi
 
-if [ -d "$HOME/.cache/paru" ]; then
-    PARU_CACHE=$(du -sh "$HOME/.cache/paru/" 2>/dev/null | cut -f1 || echo "0")
+if [ -d "$USER_HOME/.cache/paru" ]; then
+    PARU_CACHE=$(du -sh "$USER_HOME/.cache/paru/" 2>/dev/null | cut -f1 || echo "0")
     echo "  Paru cache: ${PARU_CACHE}"
 fi
 
 if command -v flatpak &> /dev/null; then
-    FLATPAK_CACHE=$(du -sh "$HOME/.var/app/" 2>/dev/null | cut -f1 || echo "0")
-    echo "  Flatpak cache: ${FLATPAK_CACHE}"
+    FLATPAK_SYS=$(du -sh /var/lib/flatpak 2>/dev/null | cut -f1 || echo "0")
+    FLATPAK_DATA=$(du -sh "$USER_HOME/.var/app/" 2>/dev/null | cut -f1 || echo "0")
+    echo "  Flatpak installs: ${FLATPAK_SYS} (app data: ${FLATPAK_DATA})"
 fi
 
 JOURNAL_SIZE=$(journalctl --disk-usage 2>/dev/null | awk '{print $7}' || echo "N/A")
@@ -51,8 +64,12 @@ if command -v pacman &> /dev/null; then
     ORPHANED=$(pacman -Qdtq 2>/dev/null | wc -l || echo "0")
     echo "  Orphaned packages: ${ORPHANED}"
 
-    OUTDATED=$(pacman -Qu 2>/dev/null | wc -l || echo "0")
-    echo "  Outdated packages: ${OUTDATED}"
+    if command -v checkupdates &> /dev/null; then
+        OUTDATED=$(checkupdates 2>/dev/null | wc -l || echo "0")
+        echo "  Available updates: ${OUTDATED}"
+    else
+        echo "  Available updates: install pacman-contrib for 'checkupdates'"
+    fi
 fi
 echo ""
 

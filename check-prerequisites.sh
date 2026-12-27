@@ -10,6 +10,11 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Inside a clone only modules present on disk are checked; a downloaded copy checks all of them.
+STANDALONE=false
+[ -d "$SCRIPT_DIR/cachy_os_config" ] || STANDALONE=true
+has_module() { [ "$STANDALONE" = true ] || [ -d "$SCRIPT_DIR/$1" ]; }
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -123,7 +128,7 @@ done
 echo -e "\n${BLUE}[7] Checking Module-Specific Prerequisites...${NC}"
 
 # CachyOS Module
-if [ -d "$SCRIPT_DIR/cachy_os_config" ]; then
+if has_module cachy_os_config; then
     echo -e "${BLUE}  CachyOS Configuration Module:${NC}"
     cachy_tools=("thermald" "cpupower" "nvidia-smi" "prime-run")
     for tool in "${cachy_tools[@]}"; do
@@ -149,7 +154,7 @@ if [ -d "$SCRIPT_DIR/cachy_os_config" ]; then
 fi
 
 # LogiOps Module
-if [ -d "$SCRIPT_DIR/logiops" ]; then
+if has_module logiops; then
     echo -e "${BLUE}  LogiOps Module:${NC}"
     logiops_tools=("cmake" "make" "gcc" "g++")
     for tool in "${logiops_tools[@]}"; do
@@ -162,7 +167,7 @@ if [ -d "$SCRIPT_DIR/logiops" ]; then
 fi
 
 # Node.js Module
-if [ -d "$SCRIPT_DIR/node_started" ]; then
+if has_module node_started; then
     echo -e "${BLUE}  Node.js Setup Module:${NC}"
     if command -v fish &> /dev/null; then
         check_pass "  fish shell installed"
@@ -177,7 +182,7 @@ if [ -d "$SCRIPT_DIR/node_started" ]; then
 fi
 
 # Brother Printer Module
-if [ -d "$SCRIPT_DIR/brother_dcp-t820dw" ]; then
+if has_module brother_dcp-t820dw; then
     echo -e "${BLUE}  Brother Printer Setup Module:${NC}"
     printer_tools=("cups" "avahi-daemon")
     for tool in "${printer_tools[@]}"; do
@@ -190,7 +195,7 @@ if [ -d "$SCRIPT_DIR/brother_dcp-t820dw" ]; then
 fi
 
 # Linux Packages Module
-if [ -d "$SCRIPT_DIR/linux-packages" ]; then
+if has_module linux-packages; then
     echo -e "${BLUE}  Linux Packages Module:${NC}"
     for tool in paru flatpak; do
         if command -v "$tool" &> /dev/null; then
@@ -207,7 +212,7 @@ if [ -d "$SCRIPT_DIR/linux-packages" ]; then
 fi
 
 # System Optimization Module
-if [ -d "$SCRIPT_DIR/system-optimization" ]; then
+if has_module system-optimization; then
     echo -e "${BLUE}  System Optimization Module:${NC}"
     for tool in paccache expac; do
         if command -v "$tool" &> /dev/null; then
@@ -219,7 +224,7 @@ if [ -d "$SCRIPT_DIR/system-optimization" ]; then
 fi
 
 # Networking & Pi-hole Modules
-if [ -d "$SCRIPT_DIR/networking" ]; then
+if has_module networking; then
     echo -e "${BLUE}  Networking Module:${NC}"
     for tool in dig ip nmcli; do
         if command -v "$tool" &> /dev/null; then
@@ -231,7 +236,7 @@ if [ -d "$SCRIPT_DIR/networking" ]; then
 fi
 
 # Android Module
-if [ -d "$SCRIPT_DIR/android" ]; then
+if has_module android; then
     echo -e "${BLUE}  Android Module:${NC}"
     if command -v adb &> /dev/null; then
         check_pass "  adb available"
@@ -241,7 +246,7 @@ if [ -d "$SCRIPT_DIR/android" ]; then
 fi
 
 # VM Module
-if [ -d "$SCRIPT_DIR/vm" ]; then
+if has_module vm; then
     echo -e "${BLUE}  Virtualization Module:${NC}"
     if grep -qE '(vmx|svm)' /proc/cpuinfo 2>/dev/null; then
         check_pass "  CPU virtualization extensions present"
